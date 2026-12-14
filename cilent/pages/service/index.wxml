@@ -135,16 +135,16 @@
     <block wx:else>
       <view class="tea-card card" wx:for="{{teas}}" wx:key="id">
         <view class="tea-top">
-          <view class="tea-status {{item.status === '报名中' ? 'open' : 'end'}}">{{item.status}}</view>
+          <view class="tea-status {{item.status === '报名中' ? 'open' : 'end'}}">{{item.status === '报名中' ? (lang === 'ko' ? '모집 중' : '报名中') : (lang === 'ko' ? '마감' : item.status)}}</view>
           <view class="tea-date">{{item.date}}</view>
         </view>
         <view class="tea-title">{{item.title}}</view>
-        <view class="tea-location">地点：{{item.location}}</view>
+        <view class="tea-location">{{lang === 'ko' ? '장소: ' : '地点：'}}{{item.location}}</view>
         <view class="tea-progress">
           <view class="progress-track">
             <view class="progress-fill" style="width:{{item.percent}}%;"></view>
           </view>
-          <text class="progress-text">已报名 {{item.joined}}/{{item.total}}</text>
+          <text class="progress-text">{{lang === 'ko' ? '신청 ' : '已报名 '}}{{item.joined}}/{{item.total}}</text>
         </view>
         <view class="tea-summary">{{item.summary}}</view>
         <view class="tea-agenda">

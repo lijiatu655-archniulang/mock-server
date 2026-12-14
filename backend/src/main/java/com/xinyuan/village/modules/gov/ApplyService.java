@@ -3,6 +3,7 @@ package com.xinyuan.village.modules.gov;
 import cn.hutool.core.util.IdUtil;
 import com.xinyuan.village.common.enums.ErrorCode;
 import com.xinyuan.village.common.exception.BizException;
+import com.xinyuan.village.common.security.ContentSafetyService;
 import com.xinyuan.village.common.util.Json;
 import com.xinyuan.village.common.util.Times;
 import com.xinyuan.village.modules.gov.entity.GovApply;
@@ -16,7 +17,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -28,6 +28,7 @@ public class ApplyService {
     private final GovMapper govMapper;
     private final SystemMapper systemMapper;
     private final UserMapper userMapper;
+    private final ContentSafetyService contentSafetyService;
 
     public record CreateReq(String itemCode, Map<String, Object> formData, List<String> materialNames,
                             List<String> fileIds, String agentUserId) {
@@ -197,6 +198,7 @@ public class ApplyService {
         int s = score == null ? 5 : Math.max(1, Math.min(5, score));
         String c = comment == null ? "" : comment.trim();
         if (c.length() > 200) c = c.substring(0, 200);
+        contentSafetyService.assertSafe(c, "apply_rate", userId);
         LocalDateTime now = LocalDateTime.now();
         govMapper.updateApplyRating(id, s, c, now);
 

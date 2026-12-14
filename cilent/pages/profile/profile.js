@@ -44,8 +44,8 @@ function decorate(user) {
       labelKo: '나의 민원',
       value: stats.applies || 0,
       icon: '件',
-      tint: '#FBEBEB',
-      color: '#C4161C',
+      tint: '#FAF0EF',
+      color: '#B8322E',
       badge: ''
     }, {
       key: 'appeals',
@@ -65,6 +65,15 @@ function decorate(user) {
       tint: '#EAF4EE',
       color: '#2F8A59',
       badge: ''
+    }, {
+      key: 'points',
+      label: '村务积分',
+      labelKo: '마을 포인트',
+      value: stats.points || 0,
+      icon: '积',
+      tint: '#FFF3DF',
+      color: '#C67A12',
+      badge: ''
     }]
   })
 }
@@ -82,10 +91,10 @@ Page({
     showPassword: false,
     loginError: '',
     loginLoading: false,
-    showAbout: false,
     lang: i18n.getLang(),
     version: config.APP_VERSION,
     menuGroups: [{
+      key: 'gov',
       title: '政务服务',
       titleKo: '정무 서비스',
       items: [{
@@ -95,10 +104,12 @@ Page({
         desc: '医保、养老、高龄补贴、独生子女证',
         descKo: '의료보험·연금·고령수당·외동자녀증',
         icon: '办',
-        tint: '#FBEBEB',
-        color: '#C4161C',
+        tint: 'linear-gradient(145deg, #FCECEB, #F8DCD8)',
+        border: '#F1CBC6',
+        color: '#B8322E',
         action: 'gov',
         badge: '',
+        badgeKo: '',
         badgeType: ''
       }, {
         code: 'my_applies',
@@ -107,11 +118,13 @@ Page({
         desc: '查看申报记录与办理进度',
         descKo: '신청 기록과 처리 진행 상황',
         icon: '件',
-        tint: '#FDF0E8',
-        color: '#D06A2D',
+        tint: 'linear-gradient(145deg, #FDF1E7, #FAE1CC)',
+        border: '#F2CFB2',
+        color: '#C2571A',
         action: 'applies',
-        badge: '可用',
-        badgeType: 'tel'
+        badge: '',
+        badgeKo: '',
+        badgeType: ''
       }, {
         code: 'my_appeals',
         name: '我的诉求',
@@ -119,27 +132,46 @@ Page({
         desc: '提交诉求并跟踪办理结果',
         descKo: '요구를 제출하고 처리 결과 확인',
         icon: '诉',
-        tint: '#FAF3E3',
-        color: '#BE8430',
+        tint: 'linear-gradient(145deg, #FEF6E4, #FBE9C0)',
+        border: '#F2D59B',
+        color: '#B4690E',
         action: 'appeals',
-        badge: '可用',
-        badgeType: 'tel'
+        badge: '',
+        badgeKo: '',
+        badgeType: ''
       }]
     }, {
+      key: 'life',
       title: '便民服务',
       titleKo: '편의 서비스',
       items: [{
+        code: 'points_shop',
+        name: '村务积分超市',
+        nameKo: '마을 포인트 마트',
+        desc: '签到·建言·奶茶会攒积分兑好礼',
+        descKo: '출석·민원·간담회 포인트로 생필품 교환',
+        icon: '积',
+        tint: 'linear-gradient(145deg, #FEF4DC, #FCE5B0)',
+        border: '#F2CF82',
+        color: '#B4690E',
+        action: 'points',
+        badge: '兑好礼',
+        badgeKo: '교환',
+        badgeType: 'amber'
+      }, {
         code: 'directory',
         name: '服务黄页',
         nameKo: '서비스 전화번호부',
         desc: '水、电、气、暖、维修电话',
         descKo: '수도·전기·가스·난방·수리 전화',
         icon: '黄',
-        tint: '#F8EAEA',
-        color: '#B3202A',
+        tint: 'linear-gradient(145deg, #EDF4FC, #DCE9F9)',
+        border: '#C4DBF5',
+        color: '#1E5088',
         action: 'directory',
-        badge: '可用',
-        badgeType: 'tel'
+        badge: '',
+        badgeKo: '',
+        badgeType: ''
       }, {
         code: 'family',
         name: '家庭成员',
@@ -147,11 +179,13 @@ Page({
         desc: '维护父母、配偶、子女信息',
         descKo: '부모·배우자·자녀 정보 관리',
         icon: '家',
-        tint: '#F1EEF8',
-        color: '#7563A8',
+        tint: 'linear-gradient(145deg, #FCECEB, #F8DCD8)',
+        border: '#F1CBC6',
+        color: '#B8322E',
         action: 'family',
-        badge: '可用',
-        badgeType: 'tel'
+        badge: '',
+        badgeKo: '',
+        badgeType: ''
       }, {
         code: 'customer',
         name: '在线客服',
@@ -159,62 +193,31 @@ Page({
         desc: '村党群服务中心 · 0432-64216888',
         descKo: '촌당군민봉사센터 · 0432-64216888',
         icon: '客',
-        tint: '#EAF4EE',
-        color: '#2F8A59',
+        tint: 'linear-gradient(145deg, #EBF7F0, #D7EEDF)',
+        border: '#B8DFC7',
+        color: '#15803D',
         action: 'call',
-        badge: '电话',
-        badgeType: 'tel'
-      }, {
-        code: 'language',
-        name: '语言设置',
-        nameKo: '언어 설정',
-        desc: '简体中文 / 조선어',
-        descKo: '중국어 / 조선어',
-        icon: '语',
-        tint: '#F1EEF8',
-        color: '#7563A8',
-        action: 'language',
-        badge: '中/조',
+        badge: '直拨',
+        badgeKo: '통화',
         badgeType: 'tel'
       }]
     }, {
-      title: '账号与设置',
-      titleKo: '계정 및 설정',
+      key: 'system',
+      title: '',
+      titleKo: '',
       items: [{
-        code: 'profile_edit',
-        name: '修改资料',
-        nameKo: '정보 수정',
-        desc: '修改昵称与个人资料',
-        descKo: '닉네임과 개인 정보 수정',
-        icon: '资',
-        tint: '#F1F3F6',
-        color: '#5D6B80',
-        action: 'edit',
+        code: 'settings',
+        name: '设置',
+        nameKo: '설정',
+        desc: '修改资料 · 语言设置 · 清除缓存与退出',
+        descKo: '정보 수정 · 언어 설정 · 캐시 삭제 및 로그아웃',
+        icon: '设',
+        tint: 'linear-gradient(145deg, #EDF2F8, #DEE7F2)',
+        border: '#C8D6E6',
+        color: '#1E3A5F',
+        action: 'settings',
         badge: '',
-        badgeType: ''
-      }, {
-        code: 'clear_cache',
-        name: '清除缓存',
-        nameKo: '캐시 삭제',
-        desc: '清理本地点赞与 AI 对话记录',
-        descKo: '로컬 좋아요와 AI 대화 기록 정리',
-        icon: '清',
-        tint: '#F6F1ED',
-        color: '#8A7A6D',
-        action: 'clear',
-        badge: '',
-        badgeType: ''
-      }, {
-        code: 'about',
-        name: '关于平台',
-        nameKo: '플랫폼 소개',
-        desc: '版本与功能说明',
-        descKo: '버전과 기능 안내',
-        icon: '关',
-        tint: '#F1F3F6',
-        color: '#5D6B80',
-        action: 'about',
-        badge: '',
+        badgeKo: '',
         badgeType: ''
       }]
     }]
@@ -248,6 +251,7 @@ Page({
     app.ensureLogin().then(function () {
       return userApi.me()
     }).then(function (user) {
+      app.setUser(user)
       self.setData({
         user: decorate(user),
         loggedIn: true,
@@ -255,7 +259,17 @@ Page({
         avatarFailed: false
       })
       self.loadedOnce = true
-    }).catch(function () {
+    }).catch(function (err) {
+      if ((err && err.code === 20001) || !storage.getToken()) {
+        if (app.clearSession) app.clearSession()
+        else storage.clearAuth()
+        self.setData({
+          user: null,
+          loggedIn: false,
+          loading: false
+        })
+        return
+      }
       const fallback = app.globalData.user || storage.getUser()
       if (fallback) {
         self.setData({
@@ -302,24 +316,16 @@ Page({
       wx.navigateTo({ url: '/pages/family/index' })
       return
     }
+    if (action === 'points') {
+      wx.navigateTo({ url: '/pages/points/index' })
+      return
+    }
     if (action === 'call') {
       this.onCallHotline()
       return
     }
-    if (action === 'language') {
-      this.onLanguage()
-      return
-    }
-    if (action === 'edit') {
-      this.onEditProfile()
-      return
-    }
-    if (action === 'clear') {
-      this.onClearCache()
-      return
-    }
-    if (action === 'about') {
-      this.setData({ showAbout: true })
+    if (action === 'settings') {
+      this.onOpenSettings()
       return
     }
     if (action === 'locked') {
@@ -328,7 +334,7 @@ Page({
         content: ds.descText || '该功能将在后续版本开放。',
         confirmText: '知道了',
         showCancel: false,
-        confirmColor: '#C4161C'
+        confirmColor: '#B8322E'
       })
     }
   },
@@ -341,47 +347,19 @@ Page({
     }
     if (key === 'appeals') {
       wx.navigateTo({ url: '/pages/request/list' })
+      return
+    }
+    if (key === 'points') {
+      wx.navigateTo({ url: '/pages/points/index' })
     }
   },
 
-  onEditProfile() {
-    if (!this.data.user) return
-    wx.navigateTo({ url: '/pages/profile/edit' })
-  },
-
-  onClearCache() {
-    wx.showModal({
-      title: '清除缓存',
-      content: '将清理本地点赞状态和 AI 对话记录，不影响账号资料。',
-      confirmText: '清除',
-      confirmColor: '#C4161C',
-      success: function (res) {
-        if (!res.confirm) return
-        wx.removeStorageSync(config.STORAGE.LIKED)
-        wx.removeStorageSync(config.STORAGE.AI_HISTORY)
-        wx.removeStorageSync(config.STORAGE.AI_SESSIONS)
-        wx.removeStorageSync(config.STORAGE.PENDING_Q)
-        wx.removeStorageSync(config.STORAGE.PENDING_SESSION)
-        wx.showToast({ title: '缓存已清除', icon: 'none' })
-      }
-    })
+  onOpenSettings() {
+    wx.navigateTo({ url: '/pages/profile/settings' })
   },
 
   onCallHotline() {
     wx.makePhoneCall({ phoneNumber: '043264216888' })
-  },
-
-  onLanguage() {
-    const self = this
-    wx.showActionSheet({
-      itemList: ['简体中文', '조선어'],
-      success: function (res) {
-        const next = res.tapIndex === 1 ? 'ko' : 'zh'
-        if (next === i18n.getLang()) return
-        i18n.setLang(next)
-        wx.reLaunch({ url: '/pages/profile/profile' })
-      }
-    })
   },
 
   onCallWorker() {
@@ -503,40 +481,6 @@ Page({
       wx.showToast({ title: err.message || '登录失败', icon: 'none' })
     })
   },
-
-  onLogout() {
-    const self = this
-    wx.showModal({
-      title: '退出登录',
-      content: '退出后将无法查看办件等个人信息。演示环境可随时重新登录。',
-      confirmText: '退出',
-      confirmColor: '#C4161C',
-      success: function (res) {
-        if (!res.confirm) return
-        authApi.logout().then(function () {
-          app.logout()
-          self.setData({
-            user: null,
-            loggedIn: false,
-            loginLoading: false,
-            loginError: '',
-            password: ''
-          })
-          wx.showToast({ title: '已退出登录', icon: 'none' })
-        })
-      }
-    })
-  },
-
-  openAbout() {
-    this.setData({ showAbout: true })
-  },
-
-  closeAbout() {
-    this.setData({ showAbout: false })
-  },
-
-  noop() {},
 
   onShareAppMessage() {
     return {

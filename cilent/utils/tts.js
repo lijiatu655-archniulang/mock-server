@@ -63,7 +63,7 @@ function clean(text) {
 function split(text) {
   const s = clean(text)
   if (!s) return []
-  const parts = s.split(/(?<=[。！？；!?;\n])/)
+  const parts = s.match(/[^。！？；!?;]+[。！？；!?;]?/g) || [s]
   const out = []
   let current = ''
   parts.forEach(function (part) {

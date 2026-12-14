@@ -1,0 +1,64 @@
+<wxs module="i18n" src="../../utils/i18n.wxs"></wxs>
+<view class="page settings-page">
+  <view class="settings-card card">
+    <view class="group-title">{{lang === 'ko' ? '계정 및 설정' : '账号与设置'}}</view>
+
+    <view class="menu-row" bindtap="onEditProfile" hover-class="menu-hover">
+      <view class="menu-icon" style="background:linear-gradient(145deg, #EDF2F8, #DEE7F2);border-color:#C8D6E6;color:#1E3A5F;">{{lang === 'ko' ? '정' : '资'}}</view>
+      <view class="menu-main">
+        <view class="menu-name">{{lang === 'ko' ? '정보 수정' : '修改资料'}}</view>
+        <view class="menu-desc">{{lang === 'ko' ? '닉네임과 개인 정보 수정' : '修改昵称与个人资料'}}</view>
+      </view>
+      <view class="menu-chevron"><view class="arrow"></view></view>
+    </view>
+
+    <view class="menu-row" bindtap="onLanguage" hover-class="menu-hover">
+      <view class="menu-icon" style="background:linear-gradient(145deg, #EEF4FF, #DCE8FF);border-color:#C5D9FA;color:#2563EB;">{{lang === 'ko' ? '언' : '语'}}</view>
+      <view class="menu-main">
+        <view class="menu-name">{{lang === 'ko' ? '언어 설정' : '语言设置'}}</view>
+        <view class="menu-desc">{{lang === 'ko' ? '중국어 / 조선어' : '简体中文 / 조선어'}}</view>
+      </view>
+      <text class="menu-badge ai">中 / 조</text>
+      <view class="menu-chevron"><view class="arrow"></view></view>
+    </view>
+
+    <view class="menu-row" bindtap="onClearCache" hover-class="menu-hover">
+      <view class="menu-icon" style="background:linear-gradient(145deg, #FEF4DC, #FCE5B0);border-color:#F2CF82;color:#B4690E;">{{lang === 'ko' ? '삭' : '清'}}</view>
+      <view class="menu-main">
+        <view class="menu-name">{{lang === 'ko' ? '캐시 삭제' : '清除缓存'}}</view>
+        <view class="menu-desc">{{lang === 'ko' ? '로컬 좋아요와 AI 대화 기록 정리' : '清理本地点赞与 AI 对话记录'}}</view>
+      </view>
+      <view class="menu-chevron"><view class="arrow"></view></view>
+    </view>
+
+    <view class="menu-row" bindtap="openAbout" hover-class="menu-hover">
+      <view class="menu-icon" style="background:linear-gradient(145deg, #F3F5F8, #E5EAF0);border-color:#D4DCE6;color:#4E5661;">{{lang === 'ko' ? '소' : '关'}}</view>
+      <view class="menu-main">
+        <view class="menu-name">{{lang === 'ko' ? '플랫폼 소개' : '关于平台'}}</view>
+        <view class="menu-desc">{{lang === 'ko' ? '버전과 기능 안내' : '版本与功能说明'}}</view>
+      </view>
+      <view class="menu-chevron"><view class="arrow"></view></view>
+    </view>
+  </view>
+
+  <view class="logout-btn" bindtap="onLogout" hover-class="press" wx:if="{{loggedIn}}">
+    {{lang === 'ko' ? '로그아웃' : '退出登录'}}
+  </view>
+
+  <view class="settings-footer">
+    <view class="footer-seal">★</view>
+    <view class="footer-name">{{i18n.t('新源村情通', lang)}}</view>
+    <view class="footer-version">V{{version}} · {{lang === 'ko' ? '신원촌 디지털 마을 서비스 플랫폼' : '新源村数字村务服务平台'}}</view>
+  </view>
+
+  <view class="sheet-mask" wx:if="{{showAbout}}" bindtap="closeAbout">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-bar"></view>
+      <view class="sheet-seal">★</view>
+      <view class="sheet-title">{{i18n.t('新源村情通', lang)}}</view>
+      <view class="sheet-version">V{{version}} · {{lang === 'ko' ? '마을 행정 서비스 플랫폼' : '村级事务服务平台'}}</view>
+      <view class="sheet-desc">{{i18n.t('当前已开放村情资讯、AI 网格员、政务在线申报、诉求建议、服务黄页、招聘、线上奶茶会和家庭成员；管理员账号可进入工作台处理通知、诉求和户籍统计。', lang)}}</view>
+      <view class="sheet-btn" bindtap="closeAbout" hover-class="press">{{i18n.t('知道了', lang)}}</view>
+    </view>
+  </view>
+</view>

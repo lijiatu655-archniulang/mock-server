@@ -1,13 +1,13 @@
 .gov-page {
-  background: #F6F2F0;
-  padding-bottom: 40rpx;
+  background: var(--bg-page);
+  padding-bottom: 44rpx;
 }
 
 .gov-hero {
   position: relative;
   overflow: hidden;
-  padding: 32rpx 30rpx 56rpx;
-  background: linear-gradient(145deg, #8E0B11 0%, #B8141B 46%, #CE1F26 76%, #DB3B2F 100%);
+  padding: 34rpx 30rpx 60rpx;
+  background: linear-gradient(148deg, #7E1D1B 0%, #9E2724 46%, #B8322E 82%, #CA423C 100%);
 }
 
 .hero-glow {
@@ -17,7 +17,7 @@
   width: 420rpx;
   height: 420rpx;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 214, 150, 0.28) 0%, rgba(255, 214, 150, 0) 68%);
+  background: radial-gradient(circle, rgba(255, 224, 178, 0.24) 0%, rgba(255, 224, 178, 0) 68%);
 }
 
 .hero-lines {
@@ -28,10 +28,10 @@
   left: 0;
   background-image: repeating-linear-gradient(
     125deg,
-    rgba(255, 255, 255, 0.035) 0,
-    rgba(255, 255, 255, 0.035) 1rpx,
+    rgba(255, 255, 255, 0.03) 0,
+    rgba(255, 255, 255, 0.03) 1rpx,
     transparent 1rpx,
-    transparent 22rpx
+    transparent 24rpx
   );
 }
 
@@ -40,25 +40,25 @@
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  height: 44rpx;
-  padding: 0 14rpx 0 8rpx;
-  border: 1rpx solid rgba(255, 255, 255, 0.2);
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 20rpx;
+  height: 48rpx;
+  padding: 0 16rpx 0 8rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.24);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.94);
+  font-size: var(--fs-xs);
 }
 
 .badge-shield {
-  width: 30rpx;
-  height: 30rpx;
+  width: 34rpx;
+  height: 34rpx;
   margin-right: 8rpx;
   border-radius: 50%;
-  background: #F2C87E;
-  color: #8E0F14;
-  font-size: 18rpx;
+  background: #F4CE86;
+  color: var(--brand-deep);
+  font-size: var(--fs-xs);
   font-weight: 700;
-  line-height: 30rpx;
+  line-height: 34rpx;
   text-align: center;
 }
 
@@ -67,7 +67,7 @@
   z-index: 2;
   margin-top: 22rpx;
   color: #FFFFFF;
-  font-size: 48rpx;
+  font-size: 46rpx;
   font-weight: 800;
   line-height: 1.3;
   letter-spacing: 3rpx;
@@ -77,8 +77,8 @@
   position: relative;
   z-index: 2;
   margin-top: 10rpx;
-  color: rgba(255, 255, 255, 0.68);
-  font-size: 23rpx;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: var(--fs-sm);
   letter-spacing: 1rpx;
 }
 
@@ -93,11 +93,11 @@
 .stat {
   display: flex;
   flex-direction: column;
-  min-width: 130rpx;
+  min-width: 136rpx;
 }
 
 .stat-num {
-  color: #FFE7B8;
+  color: #FFEAC2;
   font-size: 44rpx;
   font-weight: 800;
   line-height: 1.2;
@@ -105,16 +105,16 @@
 }
 
 .stat-label {
-  margin-top: 2rpx;
-  color: rgba(255, 255, 255, 0.58);
-  font-size: 19rpx;
+  margin-top: 4rpx;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: var(--fs-xs);
 }
 
 .stat-line {
   width: 1rpx;
-  height: 46rpx;
+  height: 48rpx;
   margin: 0 28rpx;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .search-card {
@@ -122,11 +122,11 @@
   z-index: 5;
   display: flex;
   align-items: center;
-  height: 92rpx;
-  margin: -42rpx 24rpx 22rpx;
+  height: 94rpx;
+  margin: -44rpx 24rpx 22rpx;
   padding: 0 12rpx 0 24rpx;
-  border-radius: 20rpx;
-  box-shadow: 0 12rpx 30rpx rgba(94, 42, 37, 0.1);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-float);
 }
 
 .search-icon {
@@ -139,36 +139,36 @@
 .search-input {
   flex: 1;
   min-width: 0;
-  height: 92rpx;
-  color: #33363A;
-  font-size: 26rpx;
+  height: 94rpx;
+  color: var(--ink);
+  font-size: var(--fs-base);
 }
 
 .search-placeholder {
-  color: #B4ADA8;
-  font-size: 25rpx;
+  color: var(--muted);
+  font-size: var(--fs-sm);
 }
 
 .search-clear {
   flex: none;
-  width: 44rpx;
-  height: 44rpx;
-  color: #B4ADA8;
-  font-size: 34rpx;
-  line-height: 44rpx;
+  width: 48rpx;
+  height: 48rpx;
+  color: var(--muted);
+  font-size: 36rpx;
+  line-height: 48rpx;
   text-align: center;
 }
 
 .search-btn {
   flex: none;
-  height: 64rpx;
+  height: 66rpx;
   padding: 0 26rpx;
-  border-radius: 999rpx;
-  background: #FBEBEB;
-  color: #C4161C;
-  font-size: 24rpx;
+  border-radius: var(--r-pill);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: var(--fs-sm);
   font-weight: 600;
-  line-height: 64rpx;
+  line-height: 66rpx;
 }
 
 .cate-scroll {
@@ -188,14 +188,14 @@
   display: flex;
   flex: none;
   align-items: center;
-  height: 72rpx;
+  height: 74rpx;
   margin-right: 12rpx;
   padding: 0 22rpx;
-  border: 1rpx solid #EDE5E1;
-  border-radius: 999rpx;
-  background: #FFFFFF;
-  color: #5E6268;
-  font-size: 24rpx;
+  border: 1rpx solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
   white-space: nowrap;
 }
 
@@ -205,25 +205,25 @@
 
 .cate-chip.on {
   border-color: transparent;
-  background: linear-gradient(135deg, #D21F24, #A8111A);
-  box-shadow: 0 8rpx 18rpx rgba(196, 22, 28, 0.2);
+  background: linear-gradient(135deg, var(--brand-bright), var(--brand));
+  box-shadow: var(--shadow-brand);
   color: #FFFFFF;
   font-weight: 600;
 }
 
 .cate-count {
   margin-left: 8rpx;
-  padding: 0 8rpx;
-  height: 30rpx;
-  border-radius: 999rpx;
-  background: #F5F0ED;
-  color: #A19A95;
-  font-size: 18rpx;
-  line-height: 30rpx;
+  padding: 0 10rpx;
+  height: 36rpx;
+  border-radius: var(--r-pill);
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 36rpx;
 }
 
 .cate-chip.on .cate-count {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.22);
   color: #FFFFFF;
 }
 
@@ -231,26 +231,26 @@
   display: flex;
   align-items: center;
   margin: 0 24rpx 24rpx;
-  padding: 16rpx 18rpx;
-  border: 1rpx solid #F5E3D6;
-  border-radius: 14rpx;
-  background: #FFF8F3;
-  color: #9A5A31;
-  font-size: 21rpx;
-  line-height: 1.55;
+  padding: 18rpx 20rpx;
+  border: 1rpx solid var(--brand-border);
+  border-radius: var(--r-md);
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
 }
 
 .v2-badge {
   flex: none;
-  height: 30rpx;
+  height: 36rpx;
   margin-right: 10rpx;
-  padding: 0 8rpx;
-  border-radius: 5rpx;
-  background: #C4161C;
+  padding: 0 10rpx;
+  border-radius: 6rpx;
+  background: var(--brand);
   color: #FFFFFF;
-  font-size: 17rpx;
+  font-size: var(--fs-xs);
   font-weight: 600;
-  line-height: 30rpx;
+  line-height: 36rpx;
 }
 
 .list-head {
@@ -262,7 +262,7 @@
 }
 
 .list-title {
-  color: #26282B;
+  color: var(--ink);
   font-size: 32rpx;
   font-weight: 700;
 }
@@ -273,14 +273,14 @@
   width: 7rpx;
   height: 26rpx;
   margin-right: 12rpx;
-  border-radius: 999rpx;
-  background: linear-gradient(180deg, #E23B32, #A8111A);
+  border-radius: var(--r-pill);
+  background: linear-gradient(180deg, var(--brand-bright), var(--brand));
   vertical-align: -2rpx;
 }
 
 .list-count {
-  color: #A8A19C;
-  font-size: 21rpx;
+  color: var(--muted);
+  font-size: var(--fs-xs);
 }
 
 .gov-list {
@@ -290,8 +290,9 @@
 .gov-item {
   display: flex;
   align-items: flex-start;
-  margin-bottom: 14rpx;
+  margin-bottom: 16rpx;
   padding: 26rpx 24rpx;
+  border-radius: var(--r-lg);
 }
 
 .item-icon {
@@ -299,11 +300,11 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 82rpx;
-  height: 82rpx;
+  width: 84rpx;
+  height: 84rpx;
   margin-right: 20rpx;
-  border-radius: 22rpx;
-  color: #C4161C;
+  border-radius: var(--r-md);
+  color: var(--brand);
   font-size: 34rpx;
   font-weight: 700;
 }
@@ -314,8 +315,8 @@
 }
 
 .item-name {
-  color: #292B2F;
-  font-size: 30rpx;
+  color: var(--ink);
+  font-size: var(--fs-md);
   font-weight: 600;
   line-height: 1.45;
   word-break: break-all;
@@ -323,8 +324,8 @@
 
 .item-desc {
   margin-top: 8rpx;
-  color: #8C8F94;
-  font-size: 23rpx;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
   line-height: 1.65;
 }
 
@@ -335,51 +336,53 @@
 }
 
 .mini-tag {
-  height: 34rpx;
+  height: 38rpx;
   margin-right: 8rpx;
-  margin-bottom: 4rpx;
-  padding: 0 10rpx;
-  border-radius: 5rpx;
-  background: #F6F2F0;
-  color: #948D88;
-  font-size: 19rpx;
-  line-height: 34rpx;
+  margin-bottom: 6rpx;
+  padding: 0 12rpx;
+  border-radius: 6rpx;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 38rpx;
 }
 
 .mini-tag.primary {
-  background: #FBEBEB;
-  color: #C4161C;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 600;
 }
 
 .item-arrow {
   flex: none;
   width: 13rpx;
   height: 13rpx;
-  margin: 32rpx 4rpx 0 12rpx;
-  border-right: 2rpx solid #C9C3BE;
-  border-bottom: 2rpx solid #C9C3BE;
+  margin: 34rpx 4rpx 0 12rpx;
+  border-right: 2rpx solid var(--muted);
+  border-bottom: 2rpx solid var(--muted);
   transform: rotate(-45deg);
 }
 
 .gov-note {
   display: flex;
   margin: 24rpx 24rpx 0;
-  padding: 22rpx 22rpx;
-  border: 1rpx solid #EFE8E4;
-  border-radius: 18rpx;
-  background: #FFFFFF;
+  padding: 22rpx;
+  border: 1rpx solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
 }
 
 .note-shield {
   flex: none;
-  width: 36rpx;
-  height: 36rpx;
+  width: 40rpx;
+  height: 40rpx;
   margin-right: 14rpx;
   border-radius: 50%;
-  background: #FAF3E3;
-  color: #B98430;
-  font-size: 20rpx;
-  line-height: 36rpx;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 40rpx;
   text-align: center;
 }
 
@@ -390,15 +393,15 @@
 }
 
 .note-title {
-  color: #6E625B;
-  font-size: 23rpx;
+  color: var(--ink);
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 
 .note-desc {
-  margin-top: 4rpx;
-  color: #A19A95;
-  font-size: 20rpx;
+  margin-top: 6rpx;
+  color: var(--muted);
+  font-size: var(--fs-xs);
   line-height: 1.7;
 }
 
@@ -406,19 +409,19 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 34rpx 30rpx 10rpx;
-  color: #B1AAA5;
-  font-size: 20rpx;
+  padding: 34rpx 30rpx 12rpx;
+  color: var(--muted);
+  font-size: var(--fs-xs);
   line-height: 1.9;
 }
 
 .sk-block {
-  background: linear-gradient(90deg, #EFEAE7 25%, #FAF7F5 37%, #EFEAE7 63%);
+  background: linear-gradient(90deg, #EFEBE7 25%, #FAF8F5 37%, #EFEBE7 63%);
   background-size: 400% 100%;
   border-radius: 8rpx;
   animation: shimmer 1.4s ease infinite;
 }
 
 .item-icon.sk-block {
-  border-radius: 22rpx;
+  border-radius: var(--r-md);
 }

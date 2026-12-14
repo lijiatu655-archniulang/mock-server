@@ -48,8 +48,17 @@ App({
 
   setUser(user) {
     this.globalData.user = user || null
-    if (user) storage.setUser(user)
+    if (user) {
+      this.globalData.skipAutoLogin = false
+      storage.setUser(user)
+    }
     return user
+  },
+
+  clearSession() {
+    this.globalData.user = null
+    this.loginPromise = null
+    storage.clearAuth()
   },
 
   /**
@@ -64,8 +73,8 @@ App({
         userApi.me().then(function (user) {
           self.setUser(user)
           resolve(user)
-        }).catch(function () {
-          storage.clearAuth()
+        }).catch(function (err) {
+          if (err && err.code === 20001) self.clearSession()
           resolve(null)
         })
         return
@@ -99,8 +108,8 @@ App({
     if (storage.getToken()) {
       task = userApi.me().then(function (user) {
         return self.setUser(user)
-      }).catch(function () {
-        storage.clearAuth()
+      }).catch(function (err) {
+        if (err && err.code === 20001) self.clearSession()
         return self.autoLogin()
       })
     } else {
@@ -117,8 +126,7 @@ App({
   },
 
   logout() {
-    this.globalData.user = null
     this.globalData.skipAutoLogin = true
-    storage.clearAuth()
+    this.clearSession()
   }
 })

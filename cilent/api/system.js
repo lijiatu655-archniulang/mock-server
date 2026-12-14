@@ -19,7 +19,27 @@ function reportEvent(eventCode, payload) {
   })
 }
 
+/** 传播与亲情帮办分享追踪：POST /share/track（失败不阻断业务） */
+function trackShare(payload) {
+  const pages = typeof getCurrentPages === 'function' ? getCurrentPages() : []
+  const route = pages.length ? pages[pages.length - 1].route : ''
+  return request.post('/share/track', Object.assign({
+    page: route
+  }, payload || {}), { silent: true }).catch(function () {
+    return null
+  })
+}
+
+/** 记录微信订阅消息授权意愿：POST /notify/subscribe */
+function recordSubscribe(payload) {
+  return request.post('/notify/subscribe', payload || {}, { silent: true }).catch(function () {
+    return null
+  })
+}
+
 module.exports = {
   getAppConfig: getAppConfig,
-  reportEvent: reportEvent
+  reportEvent: reportEvent,
+  trackShare: trackShare,
+  recordSubscribe: recordSubscribe
 }

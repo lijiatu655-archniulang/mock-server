@@ -3,8 +3,10 @@ package com.xinyuan.village.modules.request;
 import cn.hutool.core.util.IdUtil;
 import com.xinyuan.village.common.enums.ErrorCode;
 import com.xinyuan.village.common.exception.BizException;
+import com.xinyuan.village.common.security.ContentSafetyService;
 import com.xinyuan.village.common.util.Json;
 import com.xinyuan.village.common.util.Times;
+import com.xinyuan.village.modules.points.PointsService;
 import com.xinyuan.village.modules.request.entity.BizRequest;
 import com.xinyuan.village.modules.request.entity.BizRequestLog;
 import com.xinyuan.village.modules.request.entity.BizRequestReply;
@@ -27,6 +29,8 @@ public class RequestService {
     private final RequestMapper requestMapper;
     private final SystemMapper systemMapper;
     private final UserMapper userMapper;
+    private final PointsService pointsService;
+    private final ContentSafetyService contentSafetyService;
 
     public record CreateReq(String type, String title, String content, String location,
                             String contactPhone, List<String> photos) {
@@ -39,7 +43,11 @@ public class RequestService {
         String content = req.content() == null ? "" : req.content().trim();
         if (title.isEmpty()) throw new BizException(ErrorCode.PARAM_INVALID, "请填写诉求标题");
         if (content.isEmpty()) throw new BizException(ErrorCode.PARAM_INVALID, "请描述具体情况");
-        String type = List.of("consult", "appeal", "suggestion").contains(req.type()) ? req.type() : "appeal";
+        contentSafetyService.assertSafe(
+                title + " " + content + " " + (req.location() == null ? "" : req.location()),
+                "request_create", userId);
+        String type = (req.type() != null && List.of("consult", "appeal", "suggestion").contains(req.type()))
+                ? req.type() : "appeal";
 
         LocalDateTime now = LocalDateTime.now();
         String prefix = "QZ" + now.format(DateTimeFormatter.ofPattern("yyyyMMdd"));
@@ -69,6 +77,12 @@ public class RequestService {
         log.setNote("提交" + typeLabel(type));
         log.setSort(1);
         requestMapper.insertLog(log);
+
+        pointsService.awardQuietly(
+                userId, 10, "REQUEST_SUBMIT", r.getId(),
+                "提交" + typeLabel(type) + "：" + title,
+                "마을 민원·건의 제출 참여",
+                3);
 
         return detail(userId, r.getId());
     }
@@ -123,6 +137,7 @@ public class RequestService {
         int s = score == null ? 5 : Math.max(1, Math.min(5, score));
         String c = comment == null ? "" : comment.trim();
         if (c.length() > 200) c = c.substring(0, 200);
+        contentSafetyService.assertSafe(c, "request_rate", userId);
         LocalDateTime now = LocalDateTime.now();
         requestMapper.updateRating(id, s, c, now);
 
@@ -135,6 +150,13 @@ public class RequestService {
         log.setNote(s + " 星" + (c.isEmpty() ? "" : "：" + c));
         log.setSort(logs(id).size() + 1);
         requestMapper.insertLog(log);
+
+        pointsService.awardQuietly(
+                userId, 5, "REQUEST_RATE", id,
+                "完成村务办理满意度评价",
+                "민원 처리 만족도 평가 완료",
+                5);
+
         return detail(userId, id);
     }
 

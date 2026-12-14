@@ -5,9 +5,11 @@ import com.xinyuan.village.common.enums.ErrorCode;
 import com.xinyuan.village.common.exception.BizException;
 import com.xinyuan.village.common.i18n.I18nService;
 import com.xinyuan.village.common.i18n.LangContext;
+import com.xinyuan.village.common.security.ContentSafetyService;
 import com.xinyuan.village.common.util.Json;
 import com.xinyuan.village.common.util.Times;
 import com.xinyuan.village.config.AiProperties;
+import com.xinyuan.village.modules.ai.agent.AiAgentService;
 import com.xinyuan.village.modules.ai.entity.AiConversation;
 import com.xinyuan.village.modules.ai.entity.AiMessage;
 import com.xinyuan.village.modules.ai.entity.AiSuggestion;
@@ -36,25 +38,48 @@ public class AiService {
     private final PromptBuilder promptBuilder;
     private final AiProperties aiProperties;
     private final I18nService i18n;
+    private final AiAgentService aiAgentService;
+    private final ContentSafetyService contentSafetyService;
 
     public interface Sink {
         void send(String event, Object data) throws Exception;
     }
 
+    private static final Map<String, String> KO_SUGGESTIONS = Map.of(
+            "s1", "올해 의료보험은 어떻게 납부하나요?",
+            "s2", "외동자녀증 발급에 어떤 서류가 필요한가요?",
+            "s3", "양로보험 납부 등급에는 어떤 것이 있나요?",
+            "s4", "고령수당은 어떻게 신청하나요?",
+            "今年医保怎么缴", "올해 의료보험은 어떻게 납부하나요?",
+            "独生子女证需要什么材料", "외동자녀증 발급에 어떤 서류가 필요한가요?",
+            "养老缴费有哪些档次", "양로보험 납부 등급에는 어떤 것이 있나요?",
+            "高龄补贴怎么申请", "고령수당은 어떻게 신청하나요?"
+    );
+
     public Map<String, Object> suggestions() {
+        boolean ko = LangContext.isKo();
         List<Map<String, Object>> list = new ArrayList<>();
         for (AiSuggestion s : systemMapper.suggestions()) {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", s.getId());
-            m.put("text", s.getText());
+            String text = s.getText();
+            if (ko) {
+                String cleanKey = text == null ? "" : text.replaceAll("[？?。！!\\s]+$", "");
+                text = KO_SUGGESTIONS.getOrDefault(s.getId(), KO_SUGGESTIONS.getOrDefault(cleanKey, text));
+            }
+            m.put("text", text);
             m.put("icon", s.getIcon());
             list.add(m);
         }
         Map<String, String> cfg = systemService.configMap();
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("list", list);
-        m.put("welcome", cfg.getOrDefault("aiWelcome", ""));
-        m.put("disclaimer", cfg.getOrDefault("aiDisclaimer", ""));
+        m.put("welcome", ko
+                ? "안녕하세요, 신원촌 AI 그리드 담당자 '소가'입니다. 의료보험 납부, 양로보험, 외동자녀증, 고령수당 등 마을 일을 무엇이든 물어보세요.\n\n정책 근거를 함께 안내해 드리며, 민원 진행 조회·요청 자동 작성·어르신 수당 자격 확인도 바로 도와드립니다."
+                : cfg.getOrDefault("aiWelcome", ""));
+        m.put("disclaimer", ko
+                ? "AI 생성 내용은 참고용이며, 구체적인 정책은 공식 발표를 기준으로 합니다."
+                : cfg.getOrDefault("aiDisclaimer", ""));
         return m;
     }
 
@@ -86,20 +111,22 @@ public class AiService {
         if (question == null || question.isBlank()) {
             throw new BizException(ErrorCode.PARAM_INVALID, "请输入您的问题");
         }
+        contentSafetyService.assertSafe(question, "ai_chat", userId);
         long start = System.currentTimeMillis();
         AiConversation conv = resolveConversation(userId, conversationId, question);
         List<AiMessage> history = aiMapper.messages(conv.getId());
         saveUserMessage(conv.getId(), userId, question);
 
+        AiAgentService.AgentPlan agent = aiAgentService.plan(userId, question);
         AnswerGenerator.Answer rule = answerGenerator.answerFor(question);
         RagService.RagResult rag = aiProperties.usable()
                 ? ragService.retrieve(retrievalQuery(question)) : RagService.RagResult.empty();
 
-        String text = rule.text();
+        String text = agent.hasTool() ? agent.fallbackText() : rule.text();
         boolean llmOk = false;
         if (aiProperties.usable()) {
             try {
-                String answer = llmClient.chat(promptBuilder.build(question, rag, history,
+                String answer = llmClient.chat(promptBuilder.build(question, rag, agent.promptContext(), history,
                         aiProperties.getRag().getHistoryRounds()));
                 if (answer != null && !answer.isBlank()) {
                     text = answer.trim();
@@ -111,9 +138,17 @@ public class AiService {
         }
 
         List<Map<String, Object>> refs = llmOk ? rag.refs() : rule.refs();
+        if (agent.hasTool() && ("query_my_progress".equals(agent.tool()) || "draft_request".equals(agent.tool()))) {
+            refs = List.of();
+        }
         if (llmOk && refusal(text)) refs = List.of();
         localizeRefs(refs);
-        List<String> followUps = rule.followUps() == null ? List.of() : rule.followUps();
+        List<String> followUps = agent.hasTool() && !agent.followUps().isEmpty()
+                ? agent.followUps()
+                : (rule.followUps() == null ? List.of() : rule.followUps());
+        List<Map<String, Object>> trace = agent.hasTool()
+                ? agent.trace()
+                : aiAgentService.buildDefaultTrace(refs.size(), llmOk);
         String messageId = saveMessage(conv.getId(), userId, "assistant", text,
                 Json.write(refs), Json.write(followUps));
         touch(conv.getId());
@@ -125,6 +160,8 @@ public class AiService {
         m.put("answer", text);
         m.put("refs", refs);
         m.put("followUps", followUps);
+        m.put("trace", trace);
+        m.put("agentAction", agent.action());
         m.put("latencyMs", (int) (System.currentTimeMillis() - start));
         return m;
     }
@@ -142,20 +179,30 @@ public class AiService {
         List<AiMessage> history = aiMapper.messages(conv.getId());
         saveUserMessage(conv.getId(), userId, question);
 
+        AiAgentService.AgentPlan agent = aiAgentService.plan(userId, question);
         AnswerGenerator.Answer rule = answerGenerator.answerFor(question);
         RagService.RagResult rag = aiProperties.usable()
                 ? ragService.retrieve(retrievalQuery(question)) : RagService.RagResult.empty();
         List<Map<String, Object>> refs = aiProperties.usable() ? rag.refs() : rule.refs();
+        if (agent.hasTool() && ("query_my_progress".equals(agent.tool()) || "draft_request".equals(agent.tool()))) {
+            refs = List.of();
+        }
         localizeRefs(refs);
 
         // 先落一条空消息拿到真实 messageId，再发 meta（否则前端反馈会打到 pending）
         String messageId = saveMessage(conv.getId(), userId, "assistant", "", null, null);
 
+        List<Map<String, Object>> initialTrace = agent.hasTool()
+                ? agent.trace()
+                : aiAgentService.buildDefaultTrace(refs.size(), aiProperties.usable());
+
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("conversationId", conv.getId());
         meta.put("messageId", messageId);
-        meta.put("intent", rule.intent());
+        meta.put("intent", agent.hasTool() ? agent.tool() : rule.intent());
         meta.put("needRefs", !refs.isEmpty());
+        meta.put("agentTool", agent.tool());
+        meta.put("trace", initialTrace);
         sink.send("meta", meta);
 
         StringBuilder buffer = new StringBuilder();
@@ -163,7 +210,7 @@ public class AiService {
         if (aiProperties.usable()) {
             boolean[] sent = {false};
             try {
-                List<LlmMessage> messages = promptBuilder.build(question, rag, history,
+                List<LlmMessage> messages = promptBuilder.build(question, rag, agent.promptContext(), history,
                         aiProperties.getRag().getHistoryRounds());
                 llmClient.chatStream(messages, delta -> {
                     buffer.append(delta);
@@ -186,7 +233,7 @@ public class AiService {
         }
 
         if (!usedLlm) {
-            String text = rule.text();
+            String text = agent.hasTool() ? agent.fallbackText() : rule.text();
             int step = 8;
             for (int i = 0; i < text.length(); i += step) {
                 String chunk = text.substring(i, Math.min(text.length(), i + step));
@@ -194,22 +241,30 @@ public class AiService {
                 sink.send("delta", Map.of("text", chunk));
                 Thread.sleep(18);
             }
-            refs = rule.refs();
+            if (!agent.hasTool()) refs = rule.refs();
         }
 
         if (usedLlm && refusal(buffer.toString())) refs = List.of();
         localizeRefs(refs);
-        List<String> followUps = rule.followUps() == null ? List.of() : rule.followUps();
+        List<String> followUps = agent.hasTool() && !agent.followUps().isEmpty()
+                ? agent.followUps()
+                : (rule.followUps() == null ? List.of() : rule.followUps());
+        List<Map<String, Object>> finalTrace = agent.hasTool()
+                ? agent.trace()
+                : aiAgentService.buildDefaultTrace(refs.size(), usedLlm);
         finishMessage(messageId, buffer.toString(), refs, followUps);
         touch(conv.getId());
 
         if (!refs.isEmpty()) sink.send("refs", Map.of("refs", refs));
+        if (agent.action() != null) sink.send("action", Map.of("action", agent.action()));
 
         Map<String, Object> done = new LinkedHashMap<>();
         done.put("conversationId", conv.getId());
         done.put("messageId", messageId);
         done.put("latencyMs", (int) (System.currentTimeMillis() - start));
         done.put("followUps", followUps);
+        done.put("trace", finalTrace);
+        done.put("agentAction", agent.action());
         sink.send("done", done);
     }
 

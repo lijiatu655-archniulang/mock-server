@@ -14,6 +14,86 @@ function chat(payload) {
   return request.post('/ai/chat', payload)
 }
 
+/** AI 帮办 Agent 执行：POST /ai/agent/exec */
+function execAgent(payload) {
+  return request.post('/ai/agent/exec', payload || {})
+}
+
+/** 批量翻译历史对话与卡片文案：POST /ai/translate */
+function translateTexts(texts, targetLang) {
+  return request.post('/ai/translate', {
+    texts: texts || [],
+    targetLang: targetLang || i18n.getLang()
+  }, { timeout: 30000 })
+}
+
+/** 拍照识图填表 / 拍纸质通知大白话解读：POST /ai/vision/analyze */
+function analyzeVision(payload) {
+  return request.post('/ai/vision/analyze', payload || {}, { timeout: 45000 })
+}
+
+/** 按住说话语音转文字：POST /ai/asr（multipart） */
+function transcribeAudio(filePath, durationMs) {
+  if (!filePath) return Promise.reject(new Error('未获取到录音文件'))
+  const lang = i18n.getLang()
+  if (config.USE_MOCK) {
+    return Promise.resolve({
+      text: lang === 'ko' ? '올해 의료보험은 어떻게 납부하나요?' : '今年医保怎么缴？',
+      lang: lang,
+      mode: 'mock',
+      needsManualConfirm: false,
+      durationMs: durationMs || 0
+    })
+  }
+  return new Promise(function (resolve, reject) {
+    const token = storage.getToken()
+    wx.uploadFile({
+      url: config.BASE_URL + '/ai/asr',
+      filePath: filePath,
+      name: 'file',
+      timeout: 30000,
+      formData: {
+        lang: lang,
+        durationMs: String(durationMs || 0)
+      },
+      header: Object.assign({
+        'X-Lang': lang,
+        'X-Client': config.CLIENT,
+        'X-Client-Version': config.APP_VERSION
+      }, token ? { Authorization: 'Bearer ' + token } : {}),
+      success: function (res) {
+        if (res.statusCode === 401) {
+          const app = typeof getApp === 'function' ? getApp() : null
+          if (app && app.clearSession) app.clearSession()
+          else storage.clearAuth()
+          reject(new Error(lang === 'ko' ? '로그인이 만료되었습니다' : '登录已过期，请重新登录'))
+          return
+        }
+        try {
+          const body = JSON.parse(res.data || '{}')
+          if (body.code === 20001) {
+            const app = typeof getApp === 'function' ? getApp() : null
+            if (app && app.clearSession) app.clearSession()
+            else storage.clearAuth()
+            reject(new Error(body.message || (lang === 'ko' ? '로그인이 만료되었습니다' : '登录已过期')))
+            return
+          }
+          if (body.code !== 0) {
+            reject(new Error(body.message || (lang === 'ko' ? '음성 인식에 실패했습니다' : '语音识别失败')))
+            return
+          }
+          resolve(body.data || {})
+        } catch (e) {
+          reject(new Error(lang === 'ko' ? '음성 인식 응답 오류' : '语音识别返回格式异常'))
+        }
+      },
+      fail: function () {
+        reject(new Error(lang === 'ko' ? '네트워크 연결을 확인해 주세요' : '语音上传失败，请检查网络'))
+      }
+    })
+  })
+}
+
 /** 点赞/点踩：POST /ai/messages/{id}/feedback */
 function feedback(messageId, type) {
   return request.post('/ai/messages/' + messageId + '/feedback', {
@@ -127,16 +207,18 @@ function realStream(options) {
   }
 
   function onEvent(name, payload) {
-    if (name === 'meta' || name === 'delta' || name === 'refs' || name === 'done') {
+    if (name === 'meta' || name === 'delta' || name === 'refs' || name === 'action' || name === 'done') {
       gotData = true
     }
-    if (name === 'meta' && options.onMeta) options.onMeta(payload)
-    else if (name === 'delta' && options.onDelta) options.onDelta(payload.text || '')
-    else if (name === 'refs' && options.onRefs) options.onRefs(payload.refs || [])
-    else if (name === 'done') finish(payload)
+    const obj = (payload && typeof payload === 'object') ? payload : {}
+    if (name === 'meta' && options.onMeta) options.onMeta(obj)
+    else if (name === 'delta' && options.onDelta) options.onDelta(typeof payload === 'string' ? payload : (obj.text || ''))
+    else if (name === 'refs' && options.onRefs) options.onRefs(obj.refs || [])
+    else if (name === 'action' && options.onAction) options.onAction(obj.action || null)
+    else if (name === 'done') finish(obj)
     else if (name === 'error') {
       finished = true
-      if (options.onError) options.onError(new Error((payload && payload.message) || 'AI 服务暂时不可用'))
+      if (options.onError) options.onError(new Error(obj.message || 'AI 服务暂时不可用'))
     }
   }
 
@@ -159,9 +241,11 @@ function realStream(options) {
       conversationId: options.conversationId || ''
     },
     success: function (res) {
-      if (res.statusCode === 401 || res.statusCode === 20001) {
+      if (res.statusCode === 401) {
         finished = true
-        storage.clearAuth()
+        const app = typeof getApp === 'function' ? getApp() : null
+        if (app && app.clearSession) app.clearSession()
+        else storage.clearAuth()
         if (options.onError) options.onError(new Error('登录已过期，请到个人中心重新登录'))
         return
       }
@@ -221,6 +305,10 @@ function chatStream(options) {
 module.exports = {
   getSuggestions: getSuggestions,
   chat: chat,
+  execAgent: execAgent,
+  translateTexts: translateTexts,
+  analyzeVision: analyzeVision,
+  transcribeAudio: transcribeAudio,
   chatStream: chatStream,
   feedback: feedback,
   getConversations: getConversations,

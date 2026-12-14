@@ -1,38 +1,39 @@
 .applies-page {
-  background: #F6F2F0;
+  background: var(--bg-page);
 }
 
 .list-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 34rpx 30rpx 22rpx;
-  background: linear-gradient(180deg, #FFF8F3 0%, #F6F2F0 100%);
+  padding: 36rpx 30rpx 24rpx;
+  background: linear-gradient(180deg, #FDF8F6 0%, var(--bg-page) 100%);
 }
 
 .head-title {
-  color: #24262A;
+  color: var(--ink);
   font-size: 46rpx;
   font-weight: 800;
   letter-spacing: 2rpx;
 }
 
 .head-sub {
-  margin-top: 6rpx;
-  color: #9A938E;
-  font-size: 23rpx;
+  margin-top: 8rpx;
+  color: var(--muted);
+  font-size: var(--fs-sm);
 }
 
 .head-create {
   display: flex;
   align-items: center;
-  height: 58rpx;
-  padding: 0 18rpx;
-  border: 1rpx solid rgba(196, 22, 28, 0.28);
-  border-radius: 999rpx;
-  background: #FFFFFF;
-  color: #C4161C;
-  font-size: 21rpx;
+  height: 62rpx;
+  padding: 0 20rpx;
+  border: 1rpx solid var(--brand-border);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--brand);
+  font-size: var(--fs-xs);
+  font-weight: 600;
 }
 
 .head-create .arrow {
@@ -47,33 +48,34 @@
 .filter-chip {
   display: flex;
   align-items: center;
-  height: 68rpx;
+  height: 70rpx;
   margin-right: 12rpx;
   padding: 0 22rpx;
-  border: 1rpx solid #EDE5E1;
-  border-radius: 999rpx;
-  background: #FFFFFF;
-  color: #666A70;
-  font-size: 23rpx;
+  border: 1rpx solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
 }
 
 .filter-chip.on {
   border-color: transparent;
-  background: linear-gradient(135deg, #D21F24, #A8111A);
-  box-shadow: 0 8rpx 18rpx rgba(196, 22, 28, 0.18);
+  background: linear-gradient(135deg, var(--brand-bright), var(--brand));
+  box-shadow: var(--shadow-brand);
   color: #FFFFFF;
   font-weight: 600;
 }
 
 .chip-count {
   margin-left: 6rpx;
-  font-size: 19rpx;
-  opacity: 0.75;
+  font-size: var(--fs-xs);
+  opacity: 0.85;
 }
 
 .apply-card {
-  margin: 0 24rpx 14rpx;
-  padding: 24rpx 26rpx 20rpx;
+  margin: 0 24rpx 16rpx;
+  padding: 26rpx 26rpx 22rpx;
+  border-radius: var(--r-lg);
 }
 
 .card-top {
@@ -86,45 +88,46 @@
   flex: 1;
   min-width: 0;
   padding-right: 12rpx;
-  color: #292B2F;
-  font-size: 29rpx;
+  color: var(--ink);
+  font-size: var(--fs-md);
   font-weight: 600;
   line-height: 1.5;
 }
 
 .status-tag {
   flex: none;
-  height: 38rpx;
-  padding: 0 12rpx;
-  border-radius: 6rpx;
-  font-size: 19rpx;
-  line-height: 38rpx;
+  height: 40rpx;
+  padding: 0 14rpx;
+  border-radius: 8rpx;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 40rpx;
 }
 
 .status-tag.processing {
-  background: #FDF1E8;
-  color: #C2571A;
+  background: var(--amber-soft);
+  color: var(--amber);
 }
 
 .status-tag.warn {
-  background: #FBEBEB;
-  color: #C4161C;
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 
 .status-tag.done {
-  background: #EAF4EE;
-  color: #2F8A59;
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .status-tag.muted {
-  background: #F3EFED;
-  color: #948D88;
+  background: var(--surface-soft);
+  color: var(--muted);
 }
 
 .apply-no {
   margin-top: 10rpx;
-  color: #A19A95;
-  font-size: 20rpx;
+  color: var(--muted);
+  font-size: var(--fs-xs);
 }
 
 .apply-meta {
@@ -132,23 +135,23 @@
   flex-wrap: wrap;
   align-items: center;
   margin-top: 12rpx;
-  color: #8C8F94;
-  font-size: 21rpx;
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
   line-height: 1.6;
 }
 
 .apply-amount {
-  color: #C4161C;
+  color: var(--brand);
   font-weight: 600;
 }
 
 .apply-amount.free {
-  color: #2F8A59;
+  color: var(--success);
 }
 
 .meta-dot {
   margin: 0 8rpx;
-  color: #D5CFCA;
+  color: var(--line-strong);
 }
 
 .card-foot {
@@ -157,13 +160,13 @@
   justify-content: space-between;
   margin-top: 16rpx;
   padding-top: 14rpx;
-  border-top: 1rpx solid #F4EFEC;
-  color: #A19A95;
-  font-size: 20rpx;
+  border-top: 1rpx solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-xs);
 }
 
 .sk-block {
-  background: linear-gradient(90deg, #EFEAE7 25%, #FAF7F5 37%, #EFEAE7 63%);
+  background: linear-gradient(90deg, #EFEBE7 25%, #FAF8F5 37%, #EFEBE7 63%);
   background-size: 400% 100%;
   border-radius: 8rpx;
   animation: shimmer 1.4s ease infinite;

@@ -31,6 +31,7 @@ public class FamilyService {
         FamilyMember m = new FamilyMember();
         m.setId("fm" + IdUtil.getSnowflakeNextIdStr());
         m.setUserId(userId);
+        m.setIsGuardian(0);
         apply(m, req, name);
         mapper.insert(m);
         return toMap(mapper.find(m.getId(), userId));
@@ -60,7 +61,7 @@ public class FamilyService {
         if (req.age() != null) m.setAge(req.age());
         if (req.phone() != null) m.setPhone(req.phone());
         if (req.idCardMasked() != null) m.setIdCardMasked(req.idCardMasked());
-        if (req.isGuardian() != null) m.setIsGuardian(req.isGuardian());
+        if (req.isGuardian() != null) m.setIsGuardian(req.isGuardian() == 1 ? 1 : 0);
     }
 
     private Map<String, Object> toMap(FamilyMember m) {

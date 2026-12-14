@@ -51,26 +51,6 @@
   </view>
 
   <view class="home-body">
-    <!-- 栏目胶囊 -->
-    <scroll-view class="column-bar" scroll-x enable-flex show-scrollbar="{{false}}">
-      <view class="column-inner">
-        <view
-          wx:for="{{columns}}"
-          wx:key="id"
-          class="column-pill {{activeColumn === item.id ? 'on' : ''}}"
-          data-id="{{item.id}}"
-          bindtap="onColumnTap"
-          hover-class="press"
-        >
-          <view class="pill-dot" style="background:{{activeColumn === item.id ? '#FFFFFF' : item.color}}"></view>
-          <text>{{lang === 'ko' ? item.nameKo : item.name}}</text>
-        </view>
-        <view class="column-pill column-loading" wx:if="{{loading && !columns.length}}">
-          <view class="sk-block" style="width:120rpx;height:28rpx;"></view>
-        </view>
-      </view>
-    </scroll-view>
-
     <block wx:if="{{loading}}">
       <view class="banner skeleton"></view>
       <view class="section-head">
@@ -127,29 +107,62 @@
           </view>
         </view>
 
-        <!-- 村里掠影 -->
-        <view class="gallery-section">
+        <!-- 便民服务 6 宫格（核心入口提权至政策横幅下方） -->
+        <view class="service-section">
           <view class="section-head">
             <view class="section-title">
-              村里掠影
-              <text class="section-sub">{{i18n.t('图库示意', lang)}}</text>
+              {{lang === 'ko' ? '편의 서비스' : '便民服务'}}
+              <text class="section-sub">{{i18n.t('一个入口，办身边事', lang)}}</text>
             </view>
           </view>
-          <scroll-view class="gallery-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
-            <view class="gallery-inner">
-              <view class="gallery-card" wx:for="{{gallery}}" wx:key="id">
-                <image class="gallery-img" src="{{item.image}}" mode="aspectFill" lazy-load></image>
-                <view class="gallery-caption">
-                  <view class="gallery-title">{{item.title}}</view>
-                  <view class="gallery-sub">{{item.sub}}</view>
-                </view>
+          <view class="service-grid">
+            <view
+              class="service-item {{item.highlight ? 'highlight' : ''}}"
+              wx:for="{{modules}}"
+              wx:key="id"
+              data-name="{{item.name}}"
+              data-status="{{item.status}}"
+              data-route="{{item.route}}"
+              data-version="{{item.version}}"
+              bindtap="onModuleTap"
+              hover-class="press"
+            >
+              <view
+                class="service-icon"
+                style="background:{{item.highlight ? 'rgba(255,255,255,0.18)' : item.tint}}"
+              >
+                <image class="service-icon-img" src="{{item.icon}}" mode="aspectFit"></image>
+              </view>
+              <text class="service-name">{{lang === 'ko' ? item.nameKo : item.name}}</text>
+              <text class="service-desc">{{lang === 'ko' ? item.descKo : item.desc}}</text>
+              <view class="service-badge {{item.highlight ? 'badge-light' : ''}}" wx:if="{{item.badge}}">{{item.badge}}</view>
+            </view>
+          </view>
+          <view class="service-tip" bindtap="onModuleTap" data-name="政务管理" data-status="online" data-route="/pages/gov/index" hover-class="press">
+            <view class="tip-icon">✓</view>
+            <text>{{i18n.t('医保、养老、高龄补贴、独生子女证等事项，可直接在线申报', lang)}}</text>
+            <view class="arrow arrow-brand"></view>
+          </view>
+        </view>
+
+        <!-- 资讯流（栏目筛选紧贴资讯上方，所点即所见） -->
+        <view class="news-section">
+          <scroll-view class="column-bar" scroll-x enable-flex show-scrollbar="{{false}}" wx:if="{{columns.length}}">
+            <view class="column-inner">
+              <view
+                wx:for="{{columns}}"
+                wx:key="id"
+                class="column-pill {{activeColumn === item.id ? 'on' : ''}}"
+                data-id="{{item.id}}"
+                bindtap="onColumnTap"
+                hover-class="press"
+              >
+                <view class="pill-dot" style="background:{{activeColumn === item.id ? '#FFFFFF' : item.color}}"></view>
+                <text>{{lang === 'ko' ? item.nameKo : item.name}}</text>
               </view>
             </view>
           </scroll-view>
-        </view>
 
-        <!-- 资讯流 -->
-        <view class="news-section">
           <view class="section-head">
             <view class="section-title">
               {{lang === 'ko' ? newsTitleKo : newsTitle}}
@@ -180,7 +193,7 @@
                   <text class="meta-dot">·</text>
                   <text>{{item.displayDate}}</text>
                   <text class="meta-dot">·</text>
-                  <text>{{item.views}} 阅读</text>
+                  <text>{{item.views}} {{lang === 'ko' ? '조회' : '阅读'}}</text>
                 </view>
               </view>
               <image class="news-thumb" src="{{item.thumb}}" mode="aspectFill" lazy-load></image>
@@ -205,42 +218,25 @@
           </view>
         </view>
 
-        <!-- 九宫格 -->
-        <view class="service-section">
+        <!-- 村里掠影 -->
+        <view class="gallery-section">
           <view class="section-head">
             <view class="section-title">
-              便民服务
-              <text class="section-sub">{{i18n.t('一个入口，办身边事', lang)}}</text>
+              {{lang === 'ko' ? '마을 풍경' : '村里掠影'}}
+              <text class="section-sub">{{lang === 'ko' ? '신원촌의 일상' : '乡村风貌'}}</text>
             </view>
           </view>
-          <view class="service-grid">
-            <view
-              class="service-item {{item.highlight ? 'highlight' : ''}}"
-              wx:for="{{modules}}"
-              wx:key="id"
-              data-name="{{item.name}}"
-              data-status="{{item.status}}"
-              data-route="{{item.route}}"
-              data-version="{{item.version}}"
-              bindtap="onModuleTap"
-              hover-class="press"
-            >
-              <view
-                class="service-icon"
-                style="background:{{item.highlight ? 'rgba(255,255,255,0.18)' : item.tint}}"
-              >
-                <image class="service-icon-img" src="{{item.icon}}" mode="aspectFit"></image>
+          <scroll-view class="gallery-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+            <view class="gallery-inner">
+              <view class="gallery-card" wx:for="{{gallery}}" wx:key="id">
+                <image class="gallery-img" src="{{item.image}}" mode="aspectFill" lazy-load></image>
+                <view class="gallery-caption">
+                  <view class="gallery-title">{{item.title}}</view>
+                  <view class="gallery-sub">{{item.sub}}</view>
+                </view>
               </view>
-              <text class="service-name">{{lang === 'ko' ? item.nameKo : item.name}}</text>
-              <text class="service-desc">{{lang === 'ko' ? item.descKo : item.desc}}</text>
-              <view class="service-badge {{item.highlight ? 'badge-light' : ''}}" wx:if="{{item.badge}}">{{item.badge}}</view>
             </view>
-          </view>
-          <view class="service-tip" bindtap="onModuleTap" data-name="政务管理" data-status="online" data-route="/pages/gov/index">
-            <view class="tip-icon">✓</view>
-            <text>{{i18n.t('医保、养老、高龄补贴、独生子女证等事项，可直接在线申报', lang)}}</text>
-            <view class="arrow arrow-red"></view>
-          </view>
+          </scroll-view>
         </view>
       </block>
     </block>

@@ -9,7 +9,7 @@
 ## 快速开始
 
 1. 微信开发者工具 → 导入项目 → 选择本目录 `cilent`；
-2. 编译。当前 `USE_MOCK = false`，连本机 Spring Boot 后端 `http://172.20.2.200:8080/api/v1`；
+2. 编译。当前 `USE_MOCK = false`，默认连本机 Spring Boot 后端 `http://127.0.0.1:8080/api/v1`；
 3. 手机真机访问时，手机和电脑要连同一个 Wi-Fi；电脑 IP 变了就同步改 `BASE_URL`；
 4. 若后端未启动、想离线演示，把 `utils/config.js` 改回 `USE_MOCK: true` / `BASE_URL: 'http://127.0.0.1:3000/api/v1'`，再启动 `temp/mock-server`；
 5. 若提示域名校验，确认 `project.private.config.json` 中 `urlCheck` 为 `false`（已配置）。
@@ -21,7 +21,7 @@ AppID 沿用项目里的 `wx2bfc9ee3e046f12e`，如需换成自己的，改 `pro
 ```js
 // utils/config.js
 USE_MOCK: false  // 走真实 Spring Boot 后端
-BASE_URL: 'http://172.20.2.200:8080/api/v1'
+BASE_URL: 'http://127.0.0.1:8080/api/v1'
 
 USE_MOCK: true   // 内置 Mock，断网演示
 BASE_URL: 'http://127.0.0.1:3000/api/v1'
@@ -90,7 +90,7 @@ pages/
 
 ## 中文 / 朝鲜语双语（延边）
 
-- 个人中心 → 便民服务 → 语言设置，可切换「简体中文 / 조선어」；
+- 个人中心 → 设置 → 语言设置，可切换「简体中文 / 조선어」；
 - 切换后同步更新页面静态文案、底部 tabBar 和导航栏标题；
 - 语言偏好保存在本地 `xct_lang`；
 - 请求自动携带 `X-Lang`，后端返回 `i18n.ko` 时前端会自动覆盖展示字段；

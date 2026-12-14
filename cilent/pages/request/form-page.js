@@ -1,7 +1,10 @@
 const requestApi = require('../../api/request')
+const aiApi = require('../../api/ai')
 const upload = require('../../utils/upload')
 const config = require('../../utils/config')
 const i18n = require('../../utils/i18n')
+const storage = require('../../utils/storage')
+const wechat = require('../../utils/wechat')
 
 const TYPES = {
   consult: {
@@ -79,11 +82,27 @@ function createRequestPage(key) {
       contactPhone: '',
       photos: [],
       submitting: false,
-      error: ''
+      error: '',
+      visionLoading: false,
+      visionTip: ''
     },
 
     onLoad() {
       this.syncTitle()
+      const prefill = storage.consumeAgentPrefill('request')
+      if (prefill) {
+        this.setData({
+          title: prefill.title || '',
+          content: prefill.content || '',
+          location: prefill.location || '',
+          contactPhone: prefill.contactPhone || ''
+        })
+        wx.showToast({
+          title: i18n.getLang() === 'ko' ? 'AI가 양식을 자동 입력했습니다' : 'AI 小贾已为您预填，请核对后提交',
+          icon: 'none',
+          duration: 2200
+        })
+      }
     },
 
     onShow() {
@@ -102,6 +121,16 @@ function createRequestPage(key) {
       payload[field] = e.detail.value
       this.setData(payload)
       if (this.data.error) this.setData({ error: '' })
+    },
+
+    onChooseLocation() {
+      const self = this
+      wechat.chooseMapLocation().then(function (loc) {
+        if (!loc || !loc.text) return
+        self.setData({ location: loc.text })
+      }).catch(function (err) {
+        wx.showToast({ title: (err && err.message) || '地图选点暂不可用', icon: 'none' })
+      })
     },
 
     onChoosePhoto() {
@@ -136,6 +165,87 @@ function createRequestPage(key) {
       this.setData({ photos: photos })
     },
 
+    onQuickVisionFill() {
+      if (this.data.visionLoading) return
+      const self = this
+      wx.chooseMedia({
+        count: 1,
+        mediaType: ['image'],
+        sourceType: ['camera', 'album'],
+        sizeType: ['compressed'],
+        success: function (res) {
+          const file = res.tempFiles && res.tempFiles[0]
+          if (!file || !file.tempFilePath) return
+          const nextPhotos = self.data.photos.concat([file.tempFilePath]).slice(0, 3)
+          self.setData({ photos: nextPhotos })
+          self.runVisionFill(file.tempFilePath)
+        }
+      })
+    },
+
+    onVisionFillExisting() {
+      if (this.data.visionLoading) return
+      if (!this.data.photos.length) {
+        this.onQuickVisionFill()
+        return
+      }
+      this.runVisionFill(this.data.photos[0])
+    },
+
+    runVisionFill(filePath) {
+      const self = this
+      const ko = i18n.getLang() === 'ko'
+      this.setData({ visionLoading: true, error: '' })
+      wx.showLoading({ title: ko ? 'AI 사진 분석 중…' : 'AI 正在识图填表…', mask: true })
+
+      const readBase64 = new Promise(function (resolve) {
+        if (!filePath || typeof wx.getFileSystemManager !== 'function') {
+          resolve('')
+          return
+        }
+        wx.getFileSystemManager().readFile({
+          filePath: filePath,
+          encoding: 'base64',
+          success: function (res) { resolve((res && res.data) || '') },
+          fail: function () { resolve('') }
+        })
+      })
+
+      readBase64.then(function (b64) {
+        const mimeType = /\.png$/i.test(filePath) ? 'image/png' : 'image/jpeg'
+        const hint = [self.data.title, self.data.content, self.data.location].filter(Boolean).join(' ')
+        return aiApi.analyzeVision({
+          scene: 'request_fill',
+          imageBase64: b64,
+          mimeType: mimeType,
+          requestType: self.data.type,
+          hint: hint
+        })
+      }).then(function (res) {
+        wx.hideLoading()
+        const patch = {
+          visionLoading: false,
+          visionTip: (res && res.tip) || (ko ? 'AI 자동 입력이 완료되었습니다' : 'AI 已为您自动填写表单，请核对后提交')
+        }
+        if (res && res.title) patch.title = res.title
+        if (res && res.content) patch.content = res.content
+        if (res && res.location && !self.data.location) patch.location = res.location
+        self.setData(patch)
+        wx.showToast({
+          title: ko ? 'AI 자동 입력 완료' : 'AI 已填好草稿，请核对',
+          icon: 'none',
+          duration: 2000
+        })
+      }).catch(function (err) {
+        wx.hideLoading()
+        self.setData({ visionLoading: false })
+        wx.showToast({
+          title: (err && err.message) || (ko ? '사진 분석에 실패했습니다' : '识图填表暂不可用，请手动填写'),
+          icon: 'none'
+        })
+      })
+    },
+
     onSubmit() {
       if (this.data.submitting) return
       const ko = i18n.getLang() === 'ko'
@@ -150,44 +260,53 @@ function createRequestPage(key) {
         return
       }
       this.setData({ submitting: true, error: '' })
-      wx.showLoading({ title: ko ? '제출 중' : '正在提交', mask: true })
-
       const self = this
-      let uploadTask = Promise.resolve([])
-      if (this.data.photos.length && !config.USE_MOCK) {
-        uploadTask = Promise.all(this.data.photos.map(function (path, index) {
-          return upload.uploadFile(path, 'request_photo', 'photo_' + index)
-        }))
-      }
+      wechat.requestProgressSubscribe('request').then(function (subRes) {
+        wx.showLoading({ title: ko ? '제출 중' : '正在提交', mask: true })
 
-      uploadTask.then(function (files) {
-        const photoUrls = (files && files.length)
-          ? files.map(function (file) { return file.url })
-          : self.data.photos
-        return requestApi.create({
-          type: self.data.type,
-          title: title,
-          content: content,
-          location: self.data.location.trim(),
-          contactPhone: self.data.contactPhone.trim(),
-          photos: photoUrls
-        })
-      }).then(function (request) {
-        wx.hideLoading()
-        self.setData({ submitting: false })
-        wx.showToast({ title: ko ? '제출 완료' : '提交成功', icon: 'success' })
-        setTimeout(function () {
-          wx.redirectTo({
-            url: '/pages/request/detail?id=' + request.id + '&created=1'
+        let uploadTask = Promise.resolve([])
+        if (self.data.photos.length && !config.USE_MOCK) {
+          uploadTask = Promise.all(self.data.photos.map(function (path, index) {
+            return upload.uploadFile(path, 'request_photo', 'photo_' + index)
+          }))
+        }
+
+        return uploadTask.then(function (files) {
+          const photoUrls = (files && files.length)
+            ? files.map(function (file) { return file.url })
+            : self.data.photos
+          return requestApi.create({
+            type: self.data.type,
+            title: title,
+            content: content,
+            location: self.data.location.trim(),
+            contactPhone: self.data.contactPhone.trim(),
+            photos: photoUrls
           })
-        }, 700)
+        }).then(function (request) {
+          wechat.saveSubscribeResult('request', request.id, subRes)
+          wx.hideLoading()
+          self.setData({ submitting: false })
+          const subOk = subRes && (subRes.status === 'accept' || subRes.status === 'simulated')
+          wx.showToast({
+            title: ko
+              ? (subOk ? '제출 완료 · 알림 설정됨' : '제출 완료')
+              : (subOk ? '提交成功 · 已开启进度通知' : '提交成功'),
+            icon: 'success'
+          })
+          setTimeout(function () {
+            wx.redirectTo({
+              url: '/pages/request/detail?id=' + request.id + '&created=1'
+            })
+          }, 700)
+        })
       }).catch(function (err) {
         wx.hideLoading()
         self.setData({
           submitting: false,
-          error: err.message || (ko ? '제출에 실패했습니다' : '提交失败，请重试')
+          error: (err && err.message) || (ko ? '제출에 실패했습니다' : '提交失败，请重试')
         })
-        wx.showToast({ title: err.message || (ko ? '제출 실패' : '提交失败'), icon: 'none' })
+        wx.showToast({ title: (err && err.message) || (ko ? '제출 실패' : '提交失败'), icon: 'none' })
       })
     },
 

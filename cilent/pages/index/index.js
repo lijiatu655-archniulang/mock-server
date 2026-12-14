@@ -31,6 +31,13 @@ const COLUMN_KO = {
   c4: '정책 속보'
 }
 
+const COLUMN_DESC_KO = {
+  c1: '마을에서 일어나는 일을 가장 먼저 확인하세요',
+  c2: '당무·촌무·재무 투명 공개',
+  c3: '이웃의 따뜻한 미담과 문명 향풍 기록',
+  c4: '농촌 지원 정책을 알기 쉽게 안내합니다'
+}
+
 const MODULE_KO = {
   consult: { name: '상담·대행', desc: '무엇이든 말씀하세요' },
   appeal: { name: '요구·건의', desc: '건마다 답변' },
@@ -43,7 +50,8 @@ const MODULE_KO = {
 function decorateColumns(list) {
   return (list || []).map(function (item) {
     return Object.assign({}, item, {
-      nameKo: COLUMN_KO[item.id] || item.name
+      nameKo: COLUMN_KO[item.id] || item.name,
+      descriptionKo: COLUMN_DESC_KO[item.id] || item.description
     })
   })
 }
@@ -154,22 +162,38 @@ Page({
       regionId: app.globalData.region ? app.globalData.region.id : config.REGION_ID
     }).then(function (res) {
       const first = res.articles && res.articles[0]
+      const columns = decorateColumns(res.columns)
+      const keepId = self.data.activeColumn
+      const targetCol = columns.filter(function (c) {
+        return c.id === keepId
+      })[0] || columns.filter(function (c) {
+        return c.code === 'village_news' || c.id === 'c1'
+      })[0] || columns[0] || null
+      const nextColId = targetCol ? targetCol.id : ''
+      const initialArticles = decorateArticles(res.articles)
+      const filteredInitial = nextColId
+        ? initialArticles.filter(function (a) { return a.columnId === nextColId })
+        : initialArticles
       self.setData({
         loading: false,
         error: '',
         region: res.region || DEFAULT_REGION,
         notice: res.notice,
         banner: res.banner,
-        columns: decorateColumns(res.columns),
-        articles: decorateArticles(res.articles),
+        columns: columns,
+        activeColumn: nextColId,
+        articles: filteredInitial.length ? filteredInitial : initialArticles,
         modules: decorateModules(unifyModules(res.modules)),
         regions: res.regions || [],
         footer: res.footer || self.data.footer,
-        newsTitle: '最新动态',
-        newsTitleKo: '최신 소식',
-        newsSub: '村里的事，及时看',
-        newsSubKo: '마을 소식, 바로 확인'
+        newsTitle: targetCol ? targetCol.name : '最新动态',
+        newsTitleKo: targetCol ? (targetCol.nameKo || targetCol.name) : '최신 소식',
+        newsSub: targetCol ? targetCol.description : '村里的事，及时看',
+        newsSubKo: targetCol ? (targetCol.descriptionKo || targetCol.description) : '마을 소식, 바로 확인'
       })
+      if (nextColId) {
+        self.loadColumnArticles(nextColId)
+      }
       app.globalData.region = res.region || null
       app.globalData.appConfig = app.globalData.appConfig || {}
       app.globalData.appConfig.footer = res.footer
@@ -189,19 +213,19 @@ Page({
 
   onColumnTap(e) {
     const id = e.currentTarget.dataset.id
-    const next = this.data.activeColumn === id ? '' : id
+    if (!id || this.data.activeColumn === id) return
     const column = this.data.columns.filter(function (c) {
-      return c.id === next
+      return c.id === id
     })[0]
     this.setData({
-      activeColumn: next,
+      activeColumn: id,
       newsTitle: column ? column.name : '最新动态',
       newsTitleKo: column ? (column.nameKo || column.name) : '최신 소식',
       newsSub: column ? column.description : '村里的事，及时看',
       newsSubKo: column ? (column.descriptionKo || column.description) : '마을 소식, 바로 확인',
       listLoading: true
     })
-    this.loadColumnArticles(next)
+    this.loadColumnArticles(id)
   },
 
   loadColumnArticles(columnId) {

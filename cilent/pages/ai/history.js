@@ -66,6 +66,7 @@ Page({
           return session.id !== id
         })
         storage.setAiSessions(list)
+        if (storage.getActiveAiSessionId() === id) storage.clearActiveAiSessionId()
         if (!list.length) storage.setAiHistory([])
         self.loadSessions()
         wx.showToast({ title: '已删除', icon: 'none' })
@@ -84,6 +85,7 @@ Page({
         if (!res.confirm) return
         storage.setAiSessions([])
         storage.setAiHistory([])
+        storage.clearActiveAiSessionId()
         self.loadSessions()
         wx.showToast({ title: '已清空', icon: 'none' })
       }

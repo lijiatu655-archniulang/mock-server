@@ -1,4 +1,6 @@
 const workbenchApi = require('../../api/workbench')
+const upload = require('../../utils/upload')
+const wechat = require('../../utils/wechat')
 
 function parsePhotos(raw) {
   if (!raw) return []
@@ -29,7 +31,9 @@ Page({
     replyOpen: false,
     replyContent: '',
     replyImages: [],
-    actionLoading: false
+    actionLoading: false,
+    draftLoading: false,
+    draftHint: ''
   },
 
   onLoad(query) {
@@ -72,6 +76,12 @@ Page({
     wx.previewImage({ current: src, urls: this.data.request.photos })
   },
 
+  onOpenLocation() {
+    const req = this.data.request
+    if (!req || !req.location) return
+    wechat.openVillageLocation(req.location, '新源村 · ' + req.location)
+  },
+
   onAccept() {
     const self = this
     if (this.data.actionLoading) return
@@ -101,7 +111,32 @@ Page({
     this.setData({
       replyOpen: true,
       replyContent: '',
-      replyImages: []
+      replyImages: [],
+      draftHint: ''
+    })
+  },
+
+  onAiDraft() {
+    const self = this
+    if (this.data.draftLoading || this.data.actionLoading) return
+    this.setData({ draftLoading: true })
+    workbenchApi.generateReplyDraft(this.data.id).then(function (res) {
+      const draft = (res && res.draft) || ''
+      const refsCount = (res && res.refsCount) || 0
+      const isLlm = res && res.source === 'llm'
+      const hint = self.data.lang === 'ko'
+        ? (isLlm ? 'AI가 초안을 작성했습니다. 확인 후 수정·제출하세요.' : '표준 템플릿 초안이 입력되었습니다. 수정 후 제출하세요.')
+        : ((isLlm ? 'AI 大模型已起草' : '已按村务模板起草')
+          + (refsCount > 0 ? '（参考 ' + refsCount + ' 条本地政策）' : '')
+          + '，请核对修改后提交')
+      self.setData({
+        draftLoading: false,
+        replyContent: draft || self.data.replyContent,
+        draftHint: hint
+      })
+    }).catch(function (err) {
+      self.setData({ draftLoading: false })
+      wx.showToast({ title: (err && err.message) || 'AI 起草失败，请手动输入', icon: 'none' })
     })
   },
 
@@ -156,7 +191,23 @@ Page({
       return
     }
     this.setData({ actionLoading: true })
-    workbenchApi.replyRequest(this.data.id, content).then(function (data) {
+    const rawImages = this.data.replyImages || []
+    const uploadTask = rawImages.length
+      ? Promise.all(rawImages.map(function (filePath) {
+        if (/^https?:\/\//i.test(filePath) || String(filePath).indexOf('/static/') === 0) {
+          return Promise.resolve(filePath)
+        }
+        return upload.uploadFile(filePath, 'request_reply').then(function (file) {
+          return file && file.url ? file.url : ''
+        })
+      })).then(function (urls) {
+        return urls.filter(Boolean)
+      })
+      : Promise.resolve([])
+
+    uploadTask.then(function (urls) {
+      return workbenchApi.replyRequest(self.data.id, content, urls)
+    }).then(function (data) {
       self.setData({
         actionLoading: false,
         replyOpen: false,
@@ -167,7 +218,7 @@ Page({
       wx.showToast({ title: '回复成功', icon: 'success' })
     }).catch(function (err) {
       self.setData({ actionLoading: false })
-      wx.showToast({ title: err.message || '回复失败', icon: 'none' })
+      wx.showToast({ title: (err && err.message) || '回复失败', icon: 'none' })
     })
   },
 

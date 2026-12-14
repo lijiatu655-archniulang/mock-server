@@ -35,8 +35,10 @@ function acceptRequest(id) {
   return request.post('/workbench/requests/' + id + '/accept', {})
 }
 
-function replyRequest(id, content) {
-  return request.post('/workbench/requests/' + id + '/reply', { content: content })
+function replyRequest(id, content, images) {
+  const body = { content: content }
+  if (Array.isArray(images) && images.length) body.images = images
+  return request.post('/workbench/requests/' + id + '/reply', body)
 }
 
 function completeRequest(id) {
@@ -45,6 +47,18 @@ function completeRequest(id) {
 
 function getHouseholdStatistics(regionId) {
   return request.get('/workbench/statistics/household', regionId ? { regionId: regionId } : {})
+}
+
+function getAnalytics() {
+  return request.get('/workbench/analytics')
+}
+
+function generateAiBrief() {
+  return request.post('/workbench/ai-brief', {})
+}
+
+function generateReplyDraft(id) {
+  return request.post('/workbench/requests/' + id + '/ai-draft', {})
 }
 
 module.exports = {
@@ -58,5 +72,8 @@ module.exports = {
   acceptRequest: acceptRequest,
   replyRequest: replyRequest,
   completeRequest: completeRequest,
-  getHouseholdStatistics: getHouseholdStatistics
+  getHouseholdStatistics: getHouseholdStatistics,
+  getAnalytics: getAnalytics,
+  generateAiBrief: generateAiBrief,
+  generateReplyDraft: generateReplyDraft
 }

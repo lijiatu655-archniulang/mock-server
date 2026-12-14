@@ -50,7 +50,7 @@ public interface WorkbenchMapper {
     long countRequests(@Param("status") String status);
 
     @Select("SELECT r.id, r.request_no AS requestNo, r.type, r.type_label AS typeLabel, r.title, r.content, " +
-            "r.status, r.location, r.contact_phone AS contactPhone, u.name AS userName, u.phone_display AS userPhone, " +
+            "r.status, r.location, r.contact_phone AS contactPhone, r.photos, u.name AS userName, u.phone_display AS userPhone, " +
             "DATE_FORMAT(r.created_at,'%Y-%m-%d %H:%i') AS createdAt " +
             "FROM biz_request r LEFT JOIN sys_user u ON u.id = r.user_id WHERE r.id = #{id}")
     Map<String, Object> requestDetail(String id);
@@ -162,4 +162,52 @@ public interface WorkbenchMapper {
 
     @Select("SELECT COUNT(*) FROM cms_notice WHERE status = 1")
     long noticeCount();
+
+    // ---------- 运营与 AI 效能看板 ----------
+    @Select("SELECT COUNT(*) FROM ai_conversation WHERE deleted = 0")
+    long aiConversationCount();
+
+    @Select("SELECT COUNT(*) FROM ai_message WHERE role = 'assistant' AND content <> ''")
+    long aiAnswerCount();
+
+    @Select("SELECT COUNT(*) FROM ai_message WHERE role = 'assistant' AND content <> '' " +
+            "AND refs IS NOT NULL AND CAST(refs AS CHAR) NOT IN ('', '[]', 'null')")
+    long aiAnswersWithRefsCount();
+
+    @Select("SELECT COUNT(*) FROM ai_message WHERE role = 'assistant' AND feedback = 'up'")
+    long aiFeedbackUpCount();
+
+    @Select("SELECT COUNT(*) FROM ai_message WHERE role = 'assistant' AND feedback = 'down'")
+    long aiFeedbackDownCount();
+
+    @Select("SELECT LEFT(TRIM(content), 40) AS question, COUNT(*) AS cnt " +
+            "FROM ai_message WHERE role = 'user' AND content <> '' " +
+            "GROUP BY LEFT(TRIM(content), 40) ORDER BY cnt DESC LIMIT 30")
+    List<Map<String, Object>> aiTopQuestions();
+
+    @Select("SELECT COUNT(*) FROM biz_request")
+    long totalRequests();
+
+    @Select("SELECT COUNT(*) FROM biz_request WHERE status IN ('COMPLETED', 'RATED', 'CLOSED')")
+    long completedRequests();
+
+    @Select("SELECT type, MAX(type_label) AS label, COUNT(*) AS cnt FROM biz_request GROUP BY type ORDER BY cnt DESC")
+    List<Map<String, Object>> requestsByType();
+
+    @Select("SELECT title, type_label AS typeLabel, status, location, DATE_FORMAT(created_at,'%m-%d %H:%i') AS createdAt " +
+            "FROM biz_request WHERE status IN ('PENDING','ACCEPTED','PROCESSING') ORDER BY created_at DESC LIMIT 6")
+    List<Map<String, Object>> recentOpenRequests();
+
+    @Select("SELECT COUNT(*) FROM gov_apply")
+    long totalApplies();
+
+    @Select("SELECT COUNT(*) FROM gov_apply WHERE status = 'COMPLETED'")
+    long completedApplies();
+
+    @Select("SELECT COUNT(*) FROM sys_event_log")
+    long totalEvents();
+
+    @Select("SELECT COALESCE(NULLIF(TRIM(page), ''), event_code) AS page, COUNT(*) AS cnt " +
+            "FROM sys_event_log GROUP BY COALESCE(NULLIF(TRIM(page), ''), event_code) ORDER BY cnt DESC LIMIT 5")
+    List<Map<String, Object>> topEventPages();
 }

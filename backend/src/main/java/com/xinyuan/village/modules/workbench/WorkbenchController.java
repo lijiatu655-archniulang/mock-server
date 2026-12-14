@@ -17,6 +17,7 @@ import java.util.Map;
 public class WorkbenchController {
 
     private final WorkbenchService service;
+    private final WorkbenchAiService aiService;
     private final UserMapper userMapper;
 
     public record NoticeReq(String text, String type, String articleId, java.util.List<String> images) {
@@ -85,6 +86,21 @@ public class WorkbenchController {
     @PostMapping("/requests/{id}/complete")
     public Result<Map<String, Object>> complete(@PathVariable String id) {
         return Result.ok(service.complete(id, operator()));
+    }
+
+    @PostMapping("/requests/{id}/ai-draft")
+    public Result<Map<String, Object>> aiReplyDraft(@PathVariable String id) {
+        return Result.ok(aiService.generateReplyDraft(id));
+    }
+
+    @PostMapping("/ai-brief")
+    public Result<Map<String, Object>> aiBrief() {
+        return Result.ok(aiService.generateDailyBrief());
+    }
+
+    @GetMapping("/analytics")
+    public Result<Map<String, Object>> analytics() {
+        return Result.ok(aiService.analytics());
     }
 
     @GetMapping("/applies")

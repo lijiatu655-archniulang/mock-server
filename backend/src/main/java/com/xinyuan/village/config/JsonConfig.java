@@ -20,7 +20,7 @@ public class JsonConfig {
             SimpleModule module = new SimpleModule();
             module.addSerializer(LocalDateTime.class, new LocalDateTimeSerializer(FMT));
             module.addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer(FMT));
-            builder.modules(module);
+            builder.modulesToInstall(module);
         };
     }
 }

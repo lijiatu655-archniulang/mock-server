@@ -1,8 +1,8 @@
 package com.xinyuan.village.modules.user;
 
 import com.xinyuan.village.common.util.Json;
-import com.xinyuan.village.common.util.Times;
 import com.xinyuan.village.modules.gov.GovMapper;
+import com.xinyuan.village.modules.points.PointsService;
 import com.xinyuan.village.modules.request.RequestMapper;
 import com.xinyuan.village.modules.system.SystemMapper;
 import com.xinyuan.village.modules.system.entity.Village;
@@ -21,6 +21,7 @@ public class UserAssembler {
     private final SystemMapper systemMapper;
     private final GovMapper govMapper;
     private final RequestMapper requestMapper;
+    private final PointsService pointsService;
 
     @SuppressWarnings("unchecked")
     public Map<String, Object> toMap(User u) {
@@ -54,6 +55,7 @@ public class UserAssembler {
         s.put("applies", applies);
         s.put("appeals", appeals);
         s.put("ratings", ratings);
+        s.put("points", pointsService.balanceSafe(userId));
         return s;
     }
 

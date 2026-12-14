@@ -1,22 +1,44 @@
-# 依赖与构建产物
+# 环境变量与本地密钥（严禁提交）
+.env
+*.env
+.env.*
+!.env.example
+!backend/.env.example
+
+# Java / Maven 构建产物与本地运行数据
+target/
+backend/target/
+backend/data/
+*.class
+*.jar
+*.war
+
+# Node 依赖与前端构建产物
 node_modules/
 unpackage/
 dist/
 miniprogram_npm/
 
-# 日志与临时文件
+# 日志、测试报告与临时缓存
 *.log
 npm-debug.log*
 .tmp/
 tmp/
+api-test.json
+~$*
 
-# 系统与编辑器
+# 微信开发者工具个人配置与缓存
+.wechatide/
+cilent/project.private.config.json
+
+# 系统与编辑器配置
 .DS_Store
 Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+*.iml
 
-# 微信开发者工具缓存
-.wechatide/
+# 本地比赛文档、导出素材与开发便签
 docs/
+要改/

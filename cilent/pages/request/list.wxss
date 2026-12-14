@@ -1,38 +1,38 @@
 .request-list-page {
-  background: #F6F2F0;
+  background: var(--bg-page);
 }
 
 .list-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 34rpx 30rpx 22rpx;
-  background: linear-gradient(180deg, #FFF8F3 0%, #F6F2F0 100%);
+  padding: 32rpx 28rpx 22rpx;
+  background: linear-gradient(180deg, #FDF6F3 0%, var(--bg-page) 100%);
 }
 
 .head-title {
-  color: #24262A;
-  font-size: 46rpx;
+  color: var(--ink);
+  font-size: var(--fs-xl);
   font-weight: 800;
-  letter-spacing: 2rpx;
+  letter-spacing: 1rpx;
 }
 
 .head-sub {
   margin-top: 6rpx;
-  color: #9A938E;
-  font-size: 23rpx;
+  color: var(--muted);
+  font-size: var(--fs-sm);
 }
 
 .head-create {
-  height: 58rpx;
-  padding: 0 20rpx;
-  border-radius: 999rpx;
-  background: linear-gradient(135deg, #D21F24, #A8111A);
-  box-shadow: 0 6rpx 16rpx rgba(196, 22, 28, 0.2);
+  height: 64rpx;
+  padding: 0 24rpx;
+  border-radius: var(--r-pill);
+  background: linear-gradient(135deg, var(--brand-bright), var(--brand-deep));
+  box-shadow: var(--shadow-float);
   color: #FFFFFF;
-  font-size: 21rpx;
-  font-weight: 500;
-  line-height: 58rpx;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 64rpx;
 }
 
 .filter-bar {
@@ -43,33 +43,33 @@
 .filter-chip {
   display: flex;
   align-items: center;
-  height: 68rpx;
+  height: 70rpx;
   margin-right: 12rpx;
-  padding: 0 22rpx;
-  border: 1rpx solid #EDE5E1;
-  border-radius: 999rpx;
-  background: #FFFFFF;
-  color: #666A70;
-  font-size: 23rpx;
+  padding: 0 24rpx;
+  border: 1rpx solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
 }
 
 .filter-chip.on {
   border-color: transparent;
-  background: linear-gradient(135deg, #D21F24, #A8111A);
-  box-shadow: 0 8rpx 18rpx rgba(196, 22, 28, 0.18);
+  background: linear-gradient(135deg, var(--brand-bright), var(--brand-deep));
+  box-shadow: var(--shadow-float);
   color: #FFFFFF;
   font-weight: 600;
 }
 
 .chip-count {
   margin-left: 6rpx;
-  font-size: 19rpx;
-  opacity: 0.75;
+  font-size: var(--fs-xs);
+  opacity: 0.85;
 }
 
 .request-card {
-  margin: 0 24rpx 14rpx;
-  padding: 22rpx 26rpx 18rpx;
+  margin: 0 24rpx 16rpx;
+  padding: 24rpx 26rpx 20rpx;
 }
 
 .card-top {
@@ -79,62 +79,64 @@
 }
 
 .type-tag {
-  height: 36rpx;
-  padding: 0 12rpx;
-  border-radius: 6rpx;
-  background: #FAF3E3;
-  color: #9A6C1F;
-  font-size: 18rpx;
-  line-height: 36rpx;
+  height: 38rpx;
+  padding: 0 14rpx;
+  border-radius: 8rpx;
+  background: var(--amber-soft);
+  color: #B45309;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 38rpx;
 }
 
 .status-tag {
-  height: 36rpx;
-  padding: 0 12rpx;
-  border-radius: 6rpx;
-  font-size: 18rpx;
-  line-height: 36rpx;
+  height: 38rpx;
+  padding: 0 14rpx;
+  border-radius: 8rpx;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 38rpx;
 }
 
 .status-tag.processing {
-  background: #FDF1E8;
-  color: #C2571A;
+  background: var(--amber-soft);
+  color: #B45309;
 }
 
 .status-tag.done {
-  background: #EAF4EE;
-  color: #2F8A59;
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .status-tag.muted {
-  background: #F3EFED;
-  color: #948D88;
+  background: #F2EFEA;
+  color: var(--muted);
 }
 
 .request-title {
-  margin-top: 12rpx;
-  color: #292B2F;
-  font-size: 29rpx;
-  font-weight: 600;
-  line-height: 1.55;
+  margin-top: 14rpx;
+  color: var(--ink);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: 1.5;
   word-break: break-all;
 }
 
 .request-content {
   margin-top: 8rpx;
-  color: #8C8F94;
-  font-size: 22rpx;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
   line-height: 1.65;
 }
 
 .card-foot {
   display: flex;
   align-items: center;
-  margin-top: 14rpx;
+  margin-top: 16rpx;
   padding-top: 14rpx;
-  border-top: 1rpx solid #F4EFEC;
-  color: #A19A95;
-  font-size: 19rpx;
+  border-top: 1rpx solid var(--line);
+  color: var(--muted);
+  font-size: var(--fs-xs);
 }
 
 .card-foot .arrow {
@@ -143,12 +145,5 @@
 
 .meta-dot {
   margin: 0 8rpx;
-  color: #D5CFCA;
-}
-
-.sk-block {
-  background: linear-gradient(90deg, #EFEAE7 25%, #FAF7F5 37%, #EFEAE7 63%);
-  background-size: 400% 100%;
-  border-radius: 8rpx;
-  animation: shimmer 1.4s ease infinite;
+  color: var(--faint);
 }

@@ -46,7 +46,10 @@
     </view>
     <view class="info-row">
       <text class="info-label">{{i18n.t('办理地址', lang)}}</text>
-      <text class="info-value">{{item.address}}</text>
+      <view class="info-value phone-value" bindtap="onOpenLocation">
+        <text>{{item.address}}</text>
+        <text class="phone-action">📍 {{lang === 'ko' ? '길찾기' : '导航'}}</text>
+      </view>
     </view>
     <view class="info-row info-row-last">
       <text class="info-label">{{i18n.t('咨询电话', lang)}}</text>
@@ -161,7 +164,27 @@
 
   <view class="bottom-bar">
     <view class="bar-ghost" bindtap="onCall" hover-class="press">{{i18n.t('电话咨询', lang)}}</view>
+    <view class="bar-card-btn" bindtap="onOpenPoster" hover-class="press">{{lang === 'ko' ? '안내 카드' : '帮办卡'}}</view>
     <view class="bar-primary" bindtap="onApply" hover-class="press">{{i18n.t('在线申报', lang)}}</view>
+  </view>
+
+  <canvas type="2d" id="govPoster" class="poster-canvas"></canvas>
+
+  <view class="poster-mask" wx:if="{{posterOpen}}" bindtap="onClosePoster">
+    <view class="poster-dialog" catchtap="noop">
+      <view class="poster-dialog-head">
+        <text class="poster-dialog-title">{{lang === 'ko' ? '가족 대리 신청 안내 카드' : '亲情帮办 · 政务告知卡'}}</text>
+        <text class="poster-dialog-close" bindtap="onClosePoster">×</text>
+      </view>
+      <view class="poster-preview-wrap">
+        <view class="poster-loading" wx:if="{{posterLoading}}">{{lang === 'ko' ? '카드 생성 중…' : '正在生成亲情帮办告知卡…'}}</view>
+        <image wx:elif="{{posterPath}}" class="poster-img" src="{{posterPath}}" mode="widthFix" bindtap="onPreviewPoster"></image>
+      </view>
+      <view class="poster-actions">
+        <view class="poster-btn ghost" bindtap="onSavePoster" hover-class="press">{{lang === 'ko' ? '앨범 저장' : '保存到相册'}}</view>
+        <button class="poster-btn primary" open-type="share" hover-class="press">{{lang === 'ko' ? '가족에게 공유' : '转发给家人帮办'}}</button>
+      </view>
+    </view>
   </view>
 </view>
 

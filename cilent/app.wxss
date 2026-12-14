@@ -1,33 +1,88 @@
 /**
- * 新源村情通 · 全局样式
- * 视觉基调：政务红 + 暖白底 + 克制的金橙点缀
+ * 新源村情通 · 全局 Design Tokens 与基础视觉系统
+ * 方案 B：降饱和雅致朱砂红（C 端乡村善治·保留党群红辨识度）+ 沉稳政务深蓝（B 端工作台与数据看板）
  */
 
 page {
-  --c-red: #C4161C;
-  --c-red-deep: #8E0F14;
-  --c-red-bright: #E23B32;
-  --c-red-soft: #FBEBEB;
-  --c-orange: #E8641B;
-  --c-orange-soft: #FDF1E8;
-  --c-gold: #C99437;
-  --c-gold-soft: #FAF3E3;
-  --c-ink: #202124;
-  --c-ink-2: #4B4F55;
-  --c-muted: #8A8D93;
-  --c-faint: #B3B0AD;
-  --c-line: #EDE7E4;
-  --c-bg: #F6F2F0;
+  /* ---------- 1. 品牌与角色主色 ---------- */
+  --brand: #B8322E;
+  --brand-deep: #8F221F;
+  --brand-bright: #D14842;
+  --brand-soft: #FAF0EF;
+  --brand-border: #ECD0CE;
+
+  --admin: #1E3A5F;
+  --admin-deep: #142947;
+  --admin-bright: #2B5387;
+  --admin-soft: #EDF3FA;
+  --admin-border: #CFDDF0;
+
+  /* ---------- 2. 功能语义色 ---------- */
+  --ai: #2563EB;
+  --ai-soft: #EFF5FF;
+  --ai-border: #C9DCFA;
+  --success: #15803D;
+  --success-soft: #ECF7F0;
+  --amber: #D97706;
+  --amber-soft: #FEF5E7;
+  --amber-border: #F5DCA8;
+  --danger: #DC2626;
+  --danger-soft: #FEF2F2;
+  --danger-border: #F5CACA;
+
+  /* ---------- 3. 中性色与高对比文字阶梯 ---------- */
+  --ink: #1F2329;
+  --ink-2: #4E5661;
+  --muted: #7E8690;
+  --faint: #A3ABB4;
+  --line: #ECE7E2;
+  --bg-page: #F7F5F2;
+  --bg-admin: #F3F5F8;
+  --surface: #FFFFFF;
+  --surface-soft: #FAF8F5;
+
+  /* ---------- 4. 适老化字号阶梯（全站下限 22rpx） ---------- */
+  --fs-xs: 22rpx;
+  --fs-sm: 24rpx;
+  --fs-base: 28rpx;
+  --fs-md: 30rpx;
+  --fs-lg: 34rpx;
+  --fs-xl: 44rpx;
+  --fs-2xl: 56rpx;
+
+  /* ---------- 5. 圆角与阴影阶梯 ---------- */
+  --r-sm: 12rpx;
+  --r-md: 18rpx;
+  --r-lg: 24rpx;
+  --r-xl: 32rpx;
+  --r-pill: 999rpx;
+  --shadow-card: 0 6rpx 24rpx rgba(42, 28, 24, 0.05), 0 1rpx 4rpx rgba(42, 28, 24, 0.025);
+  --shadow-float: 0 12rpx 32rpx rgba(184, 50, 46, 0.18);
+  --shadow-admin: 0 8rpx 24rpx rgba(20, 41, 71, 0.07);
+
+  /* ---------- 兼容旧变量别名（平滑过渡） ---------- */
+  --c-red: #B8322E;
+  --c-red-deep: #8F221F;
+  --c-red-bright: #D14842;
+  --c-red-soft: #FAF0EF;
+  --c-orange: #D97706;
+  --c-orange-soft: #FEF5E7;
+  --c-gold: #C68A1E;
+  --c-gold-soft: #FEF6E4;
+  --c-ink: #1F2329;
+  --c-ink-2: #4E5661;
+  --c-muted: #7E8690;
+  --c-faint: #A3ABB4;
+  --c-line: #ECE7E2;
+  --c-bg: #F7F5F2;
   --c-white: #FFFFFF;
-  --shadow-card: 0 8rpx 30rpx rgba(94, 42, 37, 0.06);
-  --shadow-float: 0 16rpx 44rpx rgba(142, 15, 20, 0.16);
 
   min-height: 100%;
-  background: #F6F2F0;
-  color: #202124;
+  background: var(--bg-page);
+  color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
-  font-size: 30rpx;
-  line-height: 1.6;
+  font-size: var(--fs-md);
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -66,24 +121,26 @@ image {
 
 .page {
   min-height: 100vh;
-  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
+  background: var(--bg-page);
+  padding-bottom: calc(36rpx + env(safe-area-inset-bottom));
 }
 
 .page-tabbar {
-  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(28rpx + env(safe-area-inset-bottom));
 }
 
-/* ---------- 卡片 ---------- */
+/* ---------- 统一卡片容器 ---------- */
 .card {
-  background: #FFFFFF;
-  border-radius: 28rpx;
-  box-shadow: 0 10rpx 30rpx rgba(94, 42, 37, 0.06), 0 2rpx 6rpx rgba(94, 42, 37, 0.025);
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  border: 1rpx solid rgba(236, 231, 226, 0.9);
+  box-shadow: var(--shadow-card);
 }
 
 .card-flat {
-  background: #FFFFFF;
-  border-radius: 24rpx;
-  border: 1rpx solid #F1EBE8;
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  border: 1rpx solid var(--line);
 }
 
 /* ---------- 版块标题 ---------- */
@@ -97,165 +154,188 @@ image {
 .section-title {
   display: flex;
   align-items: center;
-  font-size: 34rpx;
+  font-size: var(--fs-lg);
   font-weight: 700;
-  color: #202124;
+  color: var(--ink);
   letter-spacing: 0.5rpx;
 }
 
 .section-title::before {
   content: "";
+  flex: none;
   width: 8rpx;
   height: 30rpx;
   margin-right: 14rpx;
-  border-radius: 999rpx;
-  background: linear-gradient(180deg, #E23B32, #A8111A);
+  border-radius: var(--r-pill);
+  background: linear-gradient(180deg, var(--brand-bright), var(--brand-deep));
 }
 
 .section-sub {
   margin-left: 14rpx;
-  font-size: 22rpx;
+  font-size: var(--fs-xs);
   font-weight: 400;
-  color: #A19A96;
+  color: var(--muted);
 }
 
 .section-more {
   display: flex;
   align-items: center;
-  font-size: 24rpx;
-  color: #8A8D93;
+  font-size: var(--fs-sm);
+  color: var(--muted);
 }
 
-/* ---------- 标签 ---------- */
+/* ---------- 语义标签（统一最低 22rpx） ---------- */
 .tag {
   display: inline-flex;
   align-items: center;
-  height: 34rpx;
-  padding: 0 10rpx;
-  border-radius: 6rpx;
-  font-size: 20rpx;
+  height: 38rpx;
+  padding: 0 14rpx;
+  border-radius: 8rpx;
+  font-size: var(--fs-xs);
   line-height: 1;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-.tag-red {
-  color: #C4161C;
-  background: #FBEBEB;
+.tag-red,
+.tag-brand {
+  color: var(--brand);
+  background: var(--brand-soft);
 }
 
-.tag-orange {
-  color: #C2571A;
-  background: #FDF1E8;
+.tag-ai {
+  color: var(--ai);
+  background: var(--ai-soft);
+}
+
+.tag-orange,
+.tag-amber {
+  color: #B45309;
+  background: var(--amber-soft);
 }
 
 .tag-gold {
-  color: #9A6C1F;
-  background: #FAF3E3;
+  color: #9A6700;
+  background: var(--c-gold-soft);
+}
+
+.tag-success {
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+.tag-danger {
+  color: var(--danger);
+  background: var(--danger-soft);
 }
 
 .tag-gray {
-  color: #8A8D93;
-  background: #F4F1EF;
+  color: var(--muted);
+  background: #F2EFEA;
 }
 
 .tag-solid {
   color: #FFFFFF;
-  background: #C4161C;
+  background: var(--brand);
 }
 
 .tag-line {
-  color: #C4161C;
-  border: 1rpx solid rgba(196, 22, 28, 0.28);
+  color: var(--brand);
+  border: 1rpx solid var(--brand-border);
   background: transparent;
 }
 
-/* ---------- 按钮 ---------- */
+/* ---------- 统一按钮（适老化大触控区） ---------- */
 .btn {
   display: flex;
   align-items: center;
   justify-content: center;
   height: 88rpx;
-  padding: 0 32rpx;
-  border-radius: 999rpx;
-  font-size: 30rpx;
+  padding: 0 36rpx;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-md);
   font-weight: 600;
   letter-spacing: 1rpx;
 }
 
 .btn-primary {
   color: #FFFFFF;
-  background: linear-gradient(135deg, #D01D22 0%, #A8111A 100%);
-  box-shadow: 0 10rpx 24rpx rgba(196, 22, 28, 0.22);
+  background: linear-gradient(135deg, var(--brand-bright) 0%, var(--brand) 55%, var(--brand-deep) 100%);
+  box-shadow: var(--shadow-float);
 }
 
 .btn-ghost {
-  color: #C4161C;
-  background: #FFFFFF;
-  border: 1rpx solid rgba(196, 22, 28, 0.32);
+  color: var(--brand);
+  background: var(--surface);
+  border: 1rpx solid var(--brand-border);
 }
 
 .btn-muted {
   color: #FFFFFF;
-  background: #CFC9C5;
+  background: #CFCAC4;
 }
 
 .btn-hover {
   opacity: 0.88;
-  transform: translateY(1rpx);
+  transform: scale(0.985);
 }
 
-/* ---------- 状态 ---------- */
+/* ---------- 统一空态 / 错误态 ---------- */
 .state-box {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 80rpx 40rpx;
+  padding: 76rpx 40rpx;
   text-align: center;
 }
 
 .state-emoji {
-  width: 96rpx;
-  height: 96rpx;
-  margin-bottom: 20rpx;
+  width: 104rpx;
+  height: 104rpx;
+  margin-bottom: 22rpx;
   border-radius: 50%;
-  background: #F7F1EE;
-  color: #C4161C;
-  font-size: 44rpx;
-  line-height: 96rpx;
+  background: var(--brand-soft);
+  border: 2rpx solid var(--brand-border);
+  color: var(--brand);
+  font-size: 42rpx;
+  font-weight: 700;
+  line-height: 100rpx;
   text-align: center;
 }
 
 .state-title {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: #4B4F55;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--ink);
 }
 
 .state-desc {
-  margin-top: 8rpx;
-  font-size: 24rpx;
+  margin-top: 10rpx;
+  font-size: var(--fs-sm);
   line-height: 1.7;
-  color: #8A8D93;
+  color: var(--muted);
 }
 
 .state-action {
-  margin-top: 28rpx;
-  height: 64rpx;
-  padding: 0 32rpx;
-  border-radius: 999rpx;
-  border: 1rpx solid rgba(196, 22, 28, 0.3);
-  color: #C4161C;
-  font-size: 24rpx;
-  line-height: 62rpx;
+  margin-top: 30rpx;
+  height: 72rpx;
+  padding: 0 36rpx;
+  border-radius: var(--r-pill);
+  border: 1rpx solid var(--brand-border);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 70rpx;
 }
 
-/* ---------- 骨架屏 ---------- */
-.skeleton {
-  background: linear-gradient(90deg, #F1ECE9 25%, #FAF7F5 37%, #F1ECE9 63%);
+/* ---------- 统一骨架屏 ---------- */
+.skeleton,
+.sk-block {
+  background: linear-gradient(90deg, #EFEBE6 25%, #FAF8F5 37%, #EFEBE6 63%);
   background-size: 400% 100%;
-  border-radius: 8rpx;
+  border-radius: 10rpx;
   animation: shimmer 1.4s ease infinite;
 }
 
@@ -268,7 +348,7 @@ image {
   }
 }
 
-/* ---------- 通用修饰 ---------- */
+/* ---------- 通用修饰与交互态 ---------- */
 .line-1 {
   overflow: hidden;
   white-space: nowrap;
@@ -292,26 +372,29 @@ image {
 .arrow {
   width: 14rpx;
   height: 14rpx;
-  border-right: 2rpx solid #B3B0AD;
-  border-bottom: 2rpx solid #B3B0AD;
+  border-right: 2.5rpx solid var(--faint);
+  border-bottom: 2.5rpx solid var(--faint);
   transform: rotate(-45deg);
 }
 
-.arrow-red {
-  border-color: #C4161C;
+.arrow-red,
+.arrow-brand {
+  border-color: var(--brand);
 }
 
 .divider {
   height: 1rpx;
-  background: #F1EBE8;
+  background: var(--line);
 }
 
 .press {
-  opacity: 0.9;
+  opacity: 0.86;
+  transform: scale(0.985);
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .fade-in {
-  animation: fadeIn 0.32s ease both;
+  animation: fadeIn 0.28s ease both;
 }
 
 @keyframes fadeIn {
@@ -326,7 +409,7 @@ image {
 }
 
 .safe-bottom {
-  height: calc(24rpx + env(safe-area-inset-bottom));
+  height: calc(28rpx + env(safe-area-inset-bottom));
 }
 
 /* ---------- 页面标题统一修饰 ---------- */
@@ -338,6 +421,7 @@ image {
 .history-head .head-title {
   display: flex;
   align-items: center;
+  color: var(--ink);
 }
 
 .list-page .list-head .head-title::before,
@@ -349,19 +433,19 @@ image {
   content: "";
   flex: none;
   width: 8rpx;
-  height: 34rpx;
+  height: 36rpx;
   margin-right: 14rpx;
-  border-radius: 999rpx;
-  background: linear-gradient(180deg, #E23B32, #A8111A);
+  border-radius: var(--r-pill);
+  background: linear-gradient(180deg, var(--brand-bright), var(--brand-deep));
 }
 
-/* 轻量页面顶部：统一暖白渐变和间距 */
+/* 轻量页面顶部：雅致暖米渐变过渡到柔暖页面底色 */
 .list-page .list-head,
 .request-list-page .list-head,
 .applies-page .list-head,
 .create-head,
 .edit-head,
 .history-head {
-  padding: 34rpx 30rpx 24rpx;
-  background: linear-gradient(180deg, #FFF9F5 0%, #F6F2F0 100%);
+  padding: 32rpx 28rpx 22rpx;
+  background: linear-gradient(180deg, #FDF6F3 0%, var(--bg-page) 100%);
 }

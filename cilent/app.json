@@ -18,22 +18,24 @@
     "pages/ai/ai",
     "pages/ai/history",
     "pages/family/index",
+    "pages/points/index",
     "pages/workbench/index",
     "pages/workbench/request-detail",
     "pages/profile/profile",
-    "pages/profile/edit"
+    "pages/profile/edit",
+    "pages/profile/settings"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#C4161C",
+    "navigationBarBackgroundColor": "#B8322E",
     "navigationBarTextStyle": "white",
     "navigationBarTitleText": "新源村情通",
-    "backgroundColor": "#F6F2F0",
+    "backgroundColor": "#F7F5F2",
     "backgroundTextStyle": "dark",
     "enablePullDownRefresh": false
   },
   "tabBar": {
-    "color": "#8A8D93",
-    "selectedColor": "#C4161C",
+    "color": "#7E8690",
+    "selectedColor": "#B8322E",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "white",
     "list": [
@@ -57,6 +59,17 @@
       }
     ]
   },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于在提交村务诉求时快速在地图上标注事发地点"
+    },
+    "scope.record": {
+      "desc": "用于在 AI 小贾页面通过按住说话进行语音提问"
+    }
+  },
+  "requiredPrivateInfos": [
+    "chooseLocation"
+  ],
   "style": "v2",
   "componentFramework": "glass-easel",
   "sitemapLocation": "sitemap.json",

@@ -24,7 +24,8 @@ const NAV_TITLES = {
   'pages/workbench/index': '관리자 워크스테이션',
   'pages/workbench/request-detail': '민원 처리',
   'pages/profile/profile': '내 정보',
-  'pages/profile/edit': '정보 수정'
+  'pages/profile/edit': '정보 수정',
+  'pages/profile/settings': '설정'
 }
 
 function getLang() {

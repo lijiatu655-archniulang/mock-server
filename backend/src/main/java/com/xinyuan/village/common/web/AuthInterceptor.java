@@ -23,6 +23,7 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest req, HttpServletResponse resp, Object handler) {
+        UserContext.clear();
         if ("OPTIONS".equalsIgnoreCase(req.getMethod())) return true;
         if (!(handler instanceof HandlerMethod hm)) return true;
 
@@ -31,28 +32,33 @@ public class AuthInterceptor implements HandlerInterceptor {
         boolean needAdmin = hm.hasMethodAnnotation(AdminRequired.class)
                 || hm.getBeanType().isAnnotationPresent(AdminRequired.class);
 
-        String token = resolveToken(req);
-        if (token != null) {
-            try {
-                Claims claims = jwtUtil.parse(token);
-                boolean black = cache.exists("token:black:" + claims.getId());
-                if (!black) UserContext.set(LoginUser.from(claims));
-                else if (needLogin) throw new BizException(ErrorCode.UNAUTHORIZED, "登录已过期，请重新进入小程序");
-            } catch (BizException e) {
-                throw e;
-            } catch (Exception e) {
-                if (needLogin) throw new BizException(ErrorCode.UNAUTHORIZED, "登录已过期，请重新进入小程序");
+        try {
+            String token = resolveToken(req);
+            if (token != null) {
+                try {
+                    Claims claims = jwtUtil.parse(token);
+                    boolean black = cache.exists("token:black:" + claims.getId());
+                    if (!black) UserContext.set(LoginUser.from(claims));
+                    else if (needLogin) throw new BizException(ErrorCode.UNAUTHORIZED, "登录已过期，请重新进入小程序");
+                } catch (BizException e) {
+                    throw e;
+                } catch (Exception e) {
+                    if (needLogin) throw new BizException(ErrorCode.UNAUTHORIZED, "登录已过期，请重新进入小程序");
+                }
             }
+            if (needLogin && UserContext.get() == null) {
+                throw new BizException(ErrorCode.UNAUTHORIZED);
+            }
+            if (needAdmin) {
+                LoginUser u = UserContext.get();
+                if (u == null) throw new BizException(ErrorCode.UNAUTHORIZED);
+                if (!"admin".equals(u.getRole())) throw new BizException(ErrorCode.FORBIDDEN, "仅管理员可操作");
+            }
+            return true;
+        } catch (RuntimeException e) {
+            UserContext.clear();
+            throw e;
         }
-        if (needLogin && UserContext.get() == null) {
-            throw new BizException(ErrorCode.UNAUTHORIZED);
-        }
-        if (needAdmin) {
-            LoginUser u = UserContext.get();
-            if (u == null) throw new BizException(ErrorCode.UNAUTHORIZED);
-            if (!"admin".equals(u.getRole())) throw new BizException(ErrorCode.FORBIDDEN, "仅管理员可操作");
-        }
-        return true;
     }
 
     @Override

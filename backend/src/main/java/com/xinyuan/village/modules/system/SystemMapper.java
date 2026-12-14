@@ -46,4 +46,9 @@ public interface SystemMapper {
     @Insert("INSERT INTO sys_event_log (user_id, event_code, page, payload, ts, ip) "
             + "VALUES (#{userId}, #{eventCode}, #{page}, #{payload}, #{ts}, #{ip})")
     int insertEvent(EventRow row);
+
+    @Select("SELECT COUNT(*) FROM sys_event_log WHERE event_code LIKE 'share_%' "
+            + "AND JSON_UNQUOTE(JSON_EXTRACT(payload, '$.targetType')) = #{targetType} "
+            + "AND JSON_UNQUOTE(JSON_EXTRACT(payload, '$.targetId')) = #{targetId}")
+    long countShares(@Param("targetType") String targetType, @Param("targetId") String targetId);
 }

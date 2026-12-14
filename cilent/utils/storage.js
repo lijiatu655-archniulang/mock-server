@@ -84,11 +84,23 @@ module.exports = {
         }]
       }
     })
-    if (converted.length) set(KEY.AI_SESSIONS, converted)
+    if (converted.length) {
+      set(KEY.AI_SESSIONS, converted)
+      remove(KEY.AI_HISTORY)
+    }
     return converted
   },
   setAiSessions(list) {
     set(KEY.AI_SESSIONS, (list || []).slice(0, 20))
+  },
+  getActiveAiSessionId() {
+    return get(KEY.ACTIVE_AI_SESSION, '')
+  },
+  setActiveAiSessionId(id) {
+    set(KEY.ACTIVE_AI_SESSION, id || '')
+  },
+  clearActiveAiSessionId() {
+    remove(KEY.ACTIVE_AI_SESSION)
   },
   getPendingSession() {
     return get(KEY.PENDING_SESSION, null)
@@ -108,8 +120,24 @@ module.exports = {
   clearPendingQuestion() {
     remove(KEY.PENDING_Q)
   },
+  setAgentPrefill(payload) {
+    set(KEY.AGENT_PREFILL, payload || null)
+  },
+  consumeAgentPrefill(kind) {
+    const data = get(KEY.AGENT_PREFILL, null)
+    if (!data || (kind && data.kind !== kind)) return null
+    remove(KEY.AGENT_PREFILL)
+    return data
+  },
   clearAuth() {
     remove(KEY.TOKEN)
     remove(KEY.USER)
+    remove(KEY.AI_SESSIONS)
+    remove(KEY.ACTIVE_AI_SESSION)
+    remove(KEY.AI_HISTORY)
+    remove(KEY.PENDING_SESSION)
+    remove(KEY.PENDING_Q)
+    remove(KEY.AGENT_PREFILL)
+    remove(KEY.LIKED)
   }
 }

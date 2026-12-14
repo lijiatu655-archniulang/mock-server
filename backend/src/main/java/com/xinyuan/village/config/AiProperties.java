@@ -20,6 +20,8 @@ public class AiProperties {
     private int maxTokens = 800;
     private int timeoutMs = 60000;
     private Rag rag = new Rag();
+    private Vision vision = new Vision();
+    private Asr asr = new Asr();
 
     @Data
     public static class Rag {
@@ -28,7 +30,41 @@ public class AiProperties {
         private int historyRounds = 3;
     }
 
+    @Data
+    public static class Vision {
+        private boolean enabled = false;
+        private String baseUrl = "https://dashscope.aliyuncs.com/compatible-mode/v1";
+        private String apiKey = "";
+        private String model = "qwen-vl-plus";
+        private int timeoutMs = 35000;
+    }
+
+    @Data
+    public static class Asr {
+        private boolean enabled = false;
+        private String baseUrl = "https://api.openai.com/v1";
+        private String apiKey = "";
+        private String model = "whisper-1";
+        private int timeoutMs = 25000;
+    }
+
     public boolean usable() {
         return enabled && apiKey != null && !apiKey.isBlank();
+    }
+
+    public boolean visionUsable() {
+        if (vision != null && vision.isEnabled() && vision.getApiKey() != null && !vision.getApiKey().isBlank()) {
+            return true;
+        }
+        if (usable() && model != null) {
+            String m = model.toLowerCase();
+            return m.contains("vl") || m.contains("vision") || m.contains("gpt-4o")
+                    || m.contains("gemini") || m.contains("omni") || m.contains("claude-3");
+        }
+        return false;
+    }
+
+    public boolean asrUsable() {
+        return asr != null && asr.isEnabled() && asr.getApiKey() != null && !asr.getApiKey().isBlank();
     }
 }

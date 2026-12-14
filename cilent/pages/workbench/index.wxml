@@ -14,6 +14,7 @@
       <view class="wb-tab {{tab === 'notices' ? 'active' : ''}}" data-tab="notices" bindtap="onTab">{{i18n.t('通知', lang)}}</view>
       <view class="wb-tab {{tab === 'requests' ? 'active' : ''}}" data-tab="requests" bindtap="onTab">{{i18n.t('诉求', lang)}}</view>
       <view class="wb-tab {{tab === 'stats' ? 'active' : ''}}" data-tab="stats" bindtap="onTab">{{i18n.t('户籍', lang)}}</view>
+      <view class="wb-tab {{tab === 'analytics' ? 'active' : ''}}" data-tab="analytics" bindtap="onTab">{{lang === 'ko' ? '분석' : '看板'}}</view>
     </view>
   </view>
 
@@ -49,6 +50,30 @@
       </view>
     </view>
 
+    <view class="wb-section ai-brief-card">
+      <view class="ai-brief-head">
+        <view class="ai-brief-title-row">
+          <view class="ai-brief-badge">AI</view>
+          <view class="section-title">{{lang === 'ko' ? '오늘의 마을 AI 브리핑' : 'AI 今日村情简报'}}</view>
+        </view>
+        <view
+          class="ai-brief-btn {{briefLoading ? 'loading' : ''}}"
+          bindtap="onGenerateBrief"
+          hover-class="press"
+        >{{briefLoading ? (lang === 'ko' ? '생성 중…' : '分析中…') : (aiBrief ? (lang === 'ko' ? '다시 생성' : '重新生成') : (lang === 'ko' ? '브리핑 생성' : '一键生成'))}}</view>
+      </view>
+      <view class="ai-brief-body" wx:if="{{aiBrief}}">
+        <text class="ai-brief-text">{{aiBrief.brief}}</text>
+        <view class="ai-brief-foot">
+          <text>{{aiBrief.source === 'llm' ? (lang === 'ko' ? '대형 모델 실시간 분석' : '大模型实时研判') : (lang === 'ko' ? '로컬 데이터 요약 엔진' : '本地数据研判引擎')}}</text>
+          <text>{{aiBrief.generatedAt}}</text>
+        </view>
+      </view>
+      <view class="ai-brief-placeholder" wx:else>
+        {{lang === 'ko' ? '버튼을 누르면 미처리 민원과 AI 빈출 질문을 종합해 오늘의 처리 우선순위를 요약합니다.' : '点击右侧按钮，结合待办诉求与村民 AI 高频提问，自动生成今日村务治理重点与优先处理建议。'}}
+      </view>
+    </view>
+
     <view class="wb-section">
       <view class="section-title">{{i18n.t('快捷处理', lang)}}</view>
       <view class="quick-list">
@@ -73,6 +98,14 @@
           <view class="quick-main">
             <view class="quick-name">{{i18n.t('户籍统计', lang)}}</view>
             <view class="quick-desc">{{i18n.t('网格、性别、年龄段分布', lang)}}</view>
+          </view>
+          <view class="quick-arrow">›</view>
+        </view>
+        <view class="quick-item" bindtap="goAnalytics" hover-class="press">
+          <view class="quick-icon blue">AI</view>
+          <view class="quick-main">
+            <view class="quick-name">{{lang === 'ko' ? 'AI 효능·마을 업무 분석' : 'AI 效能与村务看板'}}</view>
+            <view class="quick-desc">{{lang === 'ko' ? '정책 근거 적중률·만족도·완료율·빈출 질문' : '政策命中率、满意度、办结率与高频咨询'}}</view>
           </view>
           <view class="quick-arrow">›</view>
         </view>
@@ -138,7 +171,7 @@
     </view>
   </block>
 
-  <block wx:else>
+  <block wx:elif="{{tab === 'stats'}}">
     <view class="wb-section" wx:if="{{stats}}">
       <view class="section-title">{{i18n.t('户籍统计', lang)}}</view>
       <view class="section-sub">{{i18n.t('数据按当前村户籍库统计', lang)}}</view>
@@ -193,6 +226,83 @@
     <view class="empty" wx:else>{{i18n.t('暂无户籍统计', lang)}}</view>
   </block>
 
+  <block wx:else>
+    <view class="wb-section" wx:if="{{analytics}}">
+      <view class="section-head">
+        <view>
+          <view class="section-title">{{lang === 'ko' ? 'AI 효능 및 마을 업무 분석' : 'AI 效能与村务看板'}}</view>
+          <view class="section-sub">{{lang === 'ko' ? '실시간 마을 업무·AI 데이터 집계' : '基于实时村务与 AI 数据聚合'}} · {{analytics.generatedAt}}</view>
+        </view>
+      </view>
+
+      <view class="kpi-grid">
+        <view class="kpi-card highlight">
+          <view class="kpi-val">{{analytics.ai.totalAnswers}}</view>
+          <view class="kpi-lab">{{lang === 'ko' ? 'AI 누적 답변' : 'AI 累计答疑'}}</view>
+        </view>
+        <view class="kpi-card">
+          <view class="kpi-val">{{analytics.ai.totalConversations}}</view>
+          <view class="kpi-lab">{{lang === 'ko' ? '누적 대화 세션' : '累计对话会话'}}</view>
+        </view>
+        <view class="kpi-card">
+          <view class="kpi-val">{{analytics.ai.refHitRate}}%</view>
+          <view class="kpi-lab">{{lang === 'ko' ? '정책 근거 적중률' : '政策依据命中率'}}</view>
+        </view>
+        <view class="kpi-card">
+          <view class="kpi-val">{{analytics.ai.satisfactionRate === null ? '--' : (analytics.ai.satisfactionRate + '%')}}</view>
+          <view class="kpi-lab">{{lang === 'ko' ? '주민 만족도' : '村民好评率'}}</view>
+        </view>
+      </view>
+
+      <view class="stats-block">
+        <view class="stats-block-title">{{lang === 'ko' ? '업무 처리 효율' : '村务办理效能'}}</view>
+        <view class="metric-bar-row">
+          <view class="metric-bar-top">
+            <text>{{lang === 'ko' ? ('민원 요청 완료율 (' + analytics.governance.requestCompleted + '/' + analytics.governance.requestTotal + ')') : ('诉求办结率（' + analytics.governance.requestCompleted + '/' + analytics.governance.requestTotal + '）')}}</text>
+            <text class="metric-bar-pct">{{analytics.governance.requestCompletionRate}}%</text>
+          </view>
+          <view class="grid-stat-bar"><view class="grid-stat-fill" style="width: {{analytics.governance.requestCompletionRate}}%"></view></view>
+        </view>
+        <view class="metric-bar-row">
+          <view class="metric-bar-top">
+            <text>{{lang === 'ko' ? ('정무 민원 완료율 (' + analytics.governance.applyCompleted + '/' + analytics.governance.applyTotal + ')') : ('政务办件办结率（' + analytics.governance.applyCompleted + '/' + analytics.governance.applyTotal + '）')}}</text>
+            <text class="metric-bar-pct">{{analytics.governance.applyCompletionRate}}%</text>
+          </view>
+          <view class="grid-stat-bar"><view class="grid-stat-fill green" style="width: {{analytics.governance.applyCompletionRate}}%"></view></view>
+        </view>
+        <view class="metric-bar-row">
+          <view class="metric-bar-top">
+            <text>{{lang === 'ko' ? ('AI 근거 첨부율 (' + analytics.ai.withRefsCount + '/' + analytics.ai.totalAnswers + ')') : ('AI 政策依据附带率（' + analytics.ai.withRefsCount + '/' + analytics.ai.totalAnswers + '）')}}</text>
+            <text class="metric-bar-pct">{{analytics.ai.refHitRate}}%</text>
+          </view>
+          <view class="grid-stat-bar"><view class="grid-stat-fill gold" style="width: {{analytics.ai.refHitRate}}%"></view></view>
+        </view>
+      </view>
+
+      <view class="stats-block">
+        <view class="stats-block-title">{{lang === 'ko' ? '주민 AI 빈출 질문 Top 5' : '村民 AI 高频咨询 Top 5'}}</view>
+        <view class="rank-list" wx:if="{{analytics.ai.topQuestions.length}}">
+          <view class="rank-item" wx:for="{{analytics.ai.topQuestions}}" wx:key="question">
+            <view class="rank-no {{index < 3 ? 'top' : ''}}">{{index + 1}}</view>
+            <view class="rank-text line-1">{{item.question}}</view>
+            <view class="rank-cnt">{{item.count}}{{lang === 'ko' ? '회' : ' 次'}}</view>
+          </view>
+        </view>
+        <view class="empty-mini" wx:else>{{lang === 'ko' ? '아직 AI 상담 기록이 없습니다' : '暂无 AI 咨询记录'}}</view>
+      </view>
+
+      <view class="stats-block" wx:if="{{analytics.governance.requestByType.length}}">
+        <view class="stats-block-title">{{lang === 'ko' ? '요청 유형 분포' : '诉求分类分布'}}</view>
+        <view class="grid-stat" wx:for="{{analytics.governance.requestByType}}" wx:key="type">
+          <view class="grid-stat-name">{{item.label || item.type}}</view>
+          <view class="grid-stat-bar"><view class="grid-stat-fill" style="width: {{item.percent}}%"></view></view>
+          <view class="grid-stat-num">{{lang === 'ko' ? (item.count + '건 (' + item.percent + '%)') : (item.count + ' 条（' + item.percent + '%）')}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="empty" wx:else>{{analyticsLoading ? (lang === 'ko' ? '데이터 집계 중…' : '正在加载看板数据…') : (lang === 'ko' ? '분석 데이터 없음' : '暂无看板数据')}}</view>
+  </block>
+
   <view class="notice-mask" wx:if="{{noticeOpen}}" bindtap="closeNotice">
     <view class="notice-sheet" catchtap="noop">
       <view class="notice-sheet-title">{{noticeForm.id ? i18n.t('编辑通知', lang) : i18n.t('发布通知', lang)}}</view>
@@ -208,7 +318,7 @@
       <view class="image-block">
         <view class="image-label">
           <text>{{i18n.t('配图', lang)}}</text>
-          <text class="image-reserved">{{i18n.t('预留位 · 后端暂未接收', lang)}}</text>
+          <text class="image-reserved">{{lang === 'ko' ? '최대 3장 첨부 가능' : '最多 3 张配图'}}</text>
         </view>
         <view class="image-grid">
           <view class="image-item" wx:for="{{noticeImages}}" wx:key="*this">

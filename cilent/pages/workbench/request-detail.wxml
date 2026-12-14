@@ -23,7 +23,10 @@
     <view class="rd-card">
       <view class="rd-section-title">{{i18n.t('诉求内容', lang)}}</view>
       <view class="rd-content">{{request.content}}</view>
-      <view class="rd-location" wx:if="{{request.location}}">地点：{{request.location}}</view>
+      <view class="rd-location-row" wx:if="{{request.location}}">
+        <text class="rd-location">{{lang === 'ko' ? '위치: ' : '地点：'}}{{request.location}}</text>
+        <text class="rd-nav-chip" bindtap="onOpenLocation">📍 {{lang === 'ko' ? '길찾기' : '导航'}}</text>
+      </view>
       <view class="rd-phone" wx:if="{{request.contactPhone}}">联系电话：{{request.contactPhone}}</view>
       <view class="rd-photos" wx:if="{{request.photos.length}}">
         <image
@@ -78,13 +81,21 @@
         <view class="rd-btn" bindtap="onReplyOpen" hover-class="press">{{i18n.t('回复居民', lang)}}</view>
         <view class="rd-btn primary" bindtap="onComplete" hover-class="press">{{i18n.t('办结', lang)}}</view>
       </block>
-      <view class="rd-done" wx:if="{{request.status === 'COMPLETED'}}">{{i18n.t('该诉求已办结', lang)}}</view>
+      <view class="rd-done" wx:if="{{request.status === 'COMPLETED' || request.status === 'RATED' || request.status === 'CLOSED'}}">{{i18n.t('该诉求已办结', lang)}}</view>
     </view>
   </block>
 
   <view class="rd-mask" wx:if="{{replyOpen}}" bindtap="onReplyClose">
     <view class="rd-sheet" catchtap="noop">
-      <view class="rd-sheet-title">{{i18n.t('回复居民', lang)}}</view>
+      <view class="rd-sheet-head">
+        <view class="rd-sheet-title">{{i18n.t('回复居民', lang)}}</view>
+        <view
+          class="rd-ai-draft-btn {{draftLoading ? 'loading' : ''}}"
+          bindtap="onAiDraft"
+          hover-class="press"
+        >{{draftLoading ? (lang === 'ko' ? 'AI 작성 중…' : 'AI 起草中…') : (lang === 'ko' ? '✨ AI 답변 초안' : '✨ AI 帮写回复')}}</view>
+      </view>
+      <view class="rd-draft-hint" wx:if="{{draftHint}}">{{draftHint}}</view>
       <textarea
         class="rd-textarea"
         value="{{replyContent}}"
@@ -97,7 +108,7 @@
       <view class="rd-image-block">
         <view class="rd-image-label">
           <text>{{i18n.t('现场/办理图片', lang)}}</text>
-          <text class="rd-image-reserved">{{i18n.t('预留位 · 后端暂未接收', lang)}}</text>
+          <text class="rd-image-reserved">{{lang === 'ko' ? '최대 3장 현장 사진 첨부' : '最多 3 张现场图片'}}</text>
         </view>
         <view class="rd-image-grid">
           <view class="rd-image-item" wx:for="{{replyImages}}" wx:key="*this">

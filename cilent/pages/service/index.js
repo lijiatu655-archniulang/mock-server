@@ -1,4 +1,6 @@
+const app = getApp()
 const serviceApi = require('../../api/service')
+const i18n = require('../../utils/i18n')
 
 const TABS = [{
   key: 'directory',
@@ -53,7 +55,8 @@ const TEA_LOCAL = {
   }
 }
 
-function localizeTea(item) {
+function localizeTea(item, lang) {
+  if (lang === 'ko') return item
   const local = TEA_LOCAL[item.id]
   return local ? Object.assign({}, item, local) : item
 }
@@ -90,7 +93,8 @@ Page({
       return item.key === tab
     })[0] || TABS[0]
     this.setData({ tab: current.key })
-    wx.setNavigationBarTitle({ title: current.title })
+    const ko = i18n.getLang() === 'ko'
+    wx.setNavigationBarTitle({ title: ko ? current.nameKo : current.title })
   },
 
   onTabTap(e) {
@@ -118,16 +122,23 @@ Page({
         return group.list.length
       })
       const jobs = results[1].list || []
+      const lang = i18n.getLang()
+      const signedMap = {}
       const teas = (results[2].list || []).map(function (item) {
-        return Object.assign({}, localizeTea(item), {
-          signed: !!self.data.signed[item.id],
-          percent: Math.min(100, Math.round((item.joined / item.total) * 100))
+        const total = Number(item.total) || 0
+        const joined = Number(item.joined) || 0
+        const isSigned = !!item.signed
+        if (isSigned) signedMap[item.id] = true
+        return Object.assign({}, localizeTea(item, lang), {
+          signed: isSigned,
+          percent: total > 0 ? Math.min(100, Math.round((joined / total) * 100)) : 0
         })
       })
       self.setData({
         directoryGroups: groups,
         jobs: jobs,
         teas: teas,
+        signed: signedMap,
         stats: {
           services: directoryList.length,
           jobs: jobs.length,
@@ -162,30 +173,80 @@ Page({
 
   onSignup(e) {
     const id = e.currentTarget.dataset.id
+    const ko = i18n.getLang() === 'ko'
     const current = this.data.teas.filter(function (item) {
       return item.id === id
     })[0]
     if (!current || current.status !== '报名中') return
-    if (current.signed) {
-      wx.showToast({ title: '您已报名', icon: 'none' })
+    if (!app.globalData.user) {
+      wx.showModal({
+        title: ko ? '로그인이 필요합니다' : '请先登录',
+        content: ko ? '간담회 신청 및 마을 포인트 적립은 로그인 후 이용할 수 있습니다.' : '报名线上奶茶会并领取村务积分，请先前往个人中心登录。',
+        confirmText: ko ? '로그인' : '去登录',
+        confirmColor: '#C4161C',
+        success: function (res) {
+          if (res.confirm) wx.switchTab({ url: '/pages/profile/profile' })
+        }
+      })
       return
     }
+    const self = this
+    if (current.signed) {
+      wx.showModal({
+        title: ko ? '신청 취소' : '您已报名',
+        content: ko ? '이 간담회 신청을 취소하시겠습니까?' : '您已报名该场线上奶茶会，如需取消可点击下方确认。',
+        confirmText: ko ? '신청 취소' : '取消报名',
+        cancelText: ko ? '유지' : '保留报名',
+        confirmColor: '#C4161C',
+        success: function (res) {
+          if (!res.confirm) return
+          wx.showLoading({ title: ko ? '취소 중…' : '取消中…', mask: true })
+          serviceApi.cancelTeaMeeting(id).then(function (data) {
+            wx.hideLoading()
+            self.applyTeaUpdate(id, data.joined, data.total, false)
+            wx.showToast({ title: (data && data.message) || (ko ? '취소되었습니다' : '已取消报名'), icon: 'none' })
+          }).catch(function (err) {
+            wx.hideLoading()
+            wx.showToast({ title: (err && err.message) || (ko ? '취소 실패' : '取消失败'), icon: 'none' })
+          })
+        }
+      })
+      return
+    }
+    if (Number(current.total) > 0 && Number(current.joined) >= Number(current.total)) {
+      wx.showToast({ title: ko ? '정원이 모두 찼습니다' : '报名人数已满', icon: 'none' })
+      return
+    }
+    wx.showLoading({ title: ko ? '신청 중…' : '正在报名…', mask: true })
+    serviceApi.signupTeaMeeting(id).then(function (data) {
+      wx.hideLoading()
+      self.applyTeaUpdate(id, data.joined, data.total, true)
+      wx.showToast({
+        title: (data && data.message) || (ko ? '신청 완료! +15 포인트' : '报名成功，获赠 +15 村务积分'),
+        icon: 'none',
+        duration: 2400
+      })
+    }).catch(function (err) {
+      wx.hideLoading()
+      wx.showToast({ title: (err && err.message) || (ko ? '신청 실패' : '报名失败，请重试'), icon: 'none' })
+    })
+  },
+
+  applyTeaUpdate(id, joinedVal, totalVal, signedFlag) {
     const teas = this.data.teas.map(function (item) {
       if (item.id !== id) return item
-      const joined = item.joined + 1
+      const joined = typeof joinedVal === 'number' ? joinedVal : (Number(item.joined) || 0)
+      const total = typeof totalVal === 'number' && totalVal > 0 ? totalVal : (Number(item.total) || 0)
       return Object.assign({}, item, {
         joined: joined,
-        percent: Math.min(100, Math.round((joined / item.total) * 100)),
-        signed: true
+        percent: total > 0 ? Math.min(100, Math.round((joined / total) * 100)) : 0,
+        signed: !!signedFlag
       })
     })
     const signed = Object.assign({}, this.data.signed)
-    signed[id] = true
-    this.setData({
-      teas: teas,
-      signed: signed
-    })
-    wx.showToast({ title: '报名成功，记得按时参加', icon: 'none' })
+    if (signedFlag) signed[id] = true
+    else delete signed[id]
+    this.setData({ teas: teas, signed: signed })
   },
 
   retry() {

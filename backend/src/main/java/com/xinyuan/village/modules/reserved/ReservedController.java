@@ -37,19 +37,4 @@ public class ReservedController {
     public Result<Object> transfer(@PathVariable String id, @RequestBody(required = false) Map<String, Object> body) {
         throw v3();
     }
-
-    @PostMapping("/ai/agent/exec")
-    public Result<Object> agent(@RequestBody(required = false) Map<String, Object> body) {
-        throw v3();
-    }
-
-    @PostMapping("/share/track")
-    public Result<Object> share(@RequestBody(required = false) Map<String, Object> body) {
-        throw new BizException(ErrorCode.NOT_OPEN, "该能力将在 V4 版本开放");
-    }
-
-    @GetMapping("/points")
-    public Result<Object> points() {
-        throw new BizException(ErrorCode.NOT_OPEN, "该能力将在 V4 版本开放");
-    }
 }

@@ -1,4 +1,4 @@
-﻿<wxs module="i18n" src="../../utils/i18n.wxs"></wxs>
+<wxs module="i18n" src="../../utils/i18n.wxs"></wxs>
 <view class="page profile-page" wx:if="{{loading && !user}}">
   <view class="profile-hero">
     <view class="hero-glow"></view>
@@ -107,7 +107,7 @@
   </view>
   <view class="login-footer">
     <view>{{i18n.t('新源村党群服务中心', lang)}}</view>
-    <view>{{i18n.t('本平台为村级政务服务演示版本', lang)}}</view>
+    <view>{{lang === 'ko' ? '신원촌 디지털 마을 행정 서비스 플랫폼' : '新源村数字村务服务平台'}}</view>
   </view>
 </view>
 
@@ -142,7 +142,7 @@
           <text>{{i18n.t('已实名认证 · 由村委核验', lang)}}</text>
         </view>
       </view>
-      <view class="edit-btn" bindtap="onEditProfile" hover-class="press">{{i18n.t('修改', lang)}}</view>
+      <view class="edit-btn" bindtap="onOpenSettings" hover-class="press">{{lang === 'ko' ? '설정' : '设置'}}</view>
     </view>
     <view class="hero-foot">
       <text>{{lang === 'ko' ? user.joinedTextKo : user.joinedText}}</text>
@@ -211,8 +211,8 @@
     <view class="grid-foot">{{i18n.t('有困难找网格员，行动不便可预约上门代办', lang)}}</view>
   </view>
 
-  <view class="menu-group card" wx:for="{{menuGroups}}" wx:key="title" wx:for-item="group">
-    <view class="group-title">{{lang === 'ko' && group.titleKo ? group.titleKo : group.title}}</view>
+  <view class="menu-group card {{!group.title ? 'menu-group-solo' : ''}}" wx:for="{{menuGroups}}" wx:key="key" wx:for-item="group">
+    <view class="group-title" wx:if="{{group.title}}">{{lang === 'ko' && group.titleKo ? group.titleKo : group.title}}</view>
     <view
       class="menu-row"
       wx:for="{{group.items}}"
@@ -225,37 +225,17 @@
       bindtap="onMenuTap"
       hover-class="menu-hover"
     >
-      <view class="menu-icon" style="background:{{row.tint}};color:{{row.color}};">{{row.icon}}</view>
+      <view class="menu-icon" style="background:{{row.tint}};border-color:{{row.border}};color:{{row.color}};">{{row.icon}}</view>
       <view class="menu-main">
         <view class="menu-name">
           <text>{{lang === 'ko' && row.nameKo ? row.nameKo : row.name}}</text>
-          <text class="menu-badge {{row.badgeType}}" wx:if="{{row.badge}}">{{row.badge}}</text>
         </view>
         <view class="menu-desc">{{lang === 'ko' && row.descKo ? row.descKo : row.desc}}</view>
       </view>
-      <view class="arrow"></view>
-    </view>
-  </view>
-
-  <view class="logout-btn" bindtap="onLogout" wx:if="{{loggedIn}}">{{i18n.t('退出登录', lang)}}</view>
-
-  <view class="profile-footer">
-    <view class="footer-seal">★</view>
-    <view class="footer-name">{{i18n.t('新源村情通', lang)}}</view>
-    <view class="footer-version">V{{version}} · 村级政务服务演示版本</view>
-  </view>
-
-  <view class="sheet-mask" wx:if="{{showAbout}}" bindtap="closeAbout">
-    <view class="sheet" catchtap="noop">
-      <view class="sheet-bar"></view>
-      <view class="sheet-seal">★</view>
-      <view class="sheet-title">{{i18n.t('新源村情通', lang)}}</view>
-      <view class="sheet-version">V{{version}} · 村级事务服务平台</view>
-      <view class="sheet-desc">{{i18n.t('当前已开放村情资讯、AI 网格员、政务在线申报、诉求建议、服务黄页、招聘、线上奶茶会和家庭成员；管理员账号可进入工作台处理通知、诉求和户籍统计。', lang)}}</view>
-      <view class="sheet-btn" bindtap="closeAbout" hover-class="press">{{i18n.t('知道了', lang)}}</view>
+      <text class="menu-badge {{row.badgeType}}" wx:if="{{row.badge}}">{{lang === 'ko' && row.badgeKo ? row.badgeKo : row.badge}}</text>
+      <view class="menu-chevron">
+        <view class="arrow"></view>
+      </view>
     </view>
   </view>
 </view>
-
-
-

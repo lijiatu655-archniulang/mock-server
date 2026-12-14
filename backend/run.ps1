@@ -49,7 +49,7 @@ Write-Host "      数据库账号：$DbUser（密码通过环境变量注入）"
 # 本地 .env（已被 gitignore，不会提交）
 $envFile = Join-Path $root ".env"
 if (Test-Path $envFile) {
-    Get-Content $envFile | ForEach-Object {
+    Get-Content -Encoding UTF8 $envFile | ForEach-Object {
         $line = $_.Trim()
         if ($line -and -not $line.StartsWith("#") -and $line.Contains("=")) {
             $k, $v = $line.Split("=", 2)

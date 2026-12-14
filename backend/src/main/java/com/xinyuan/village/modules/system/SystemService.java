@@ -6,6 +6,7 @@ import com.xinyuan.village.common.enums.ErrorCode;
 import com.xinyuan.village.common.exception.BizException;
 import com.xinyuan.village.common.i18n.I18nService;
 import com.xinyuan.village.common.util.Json;
+import com.xinyuan.village.modules.points.PointsService;
 import com.xinyuan.village.modules.system.entity.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,6 +25,7 @@ public class SystemService {
 
     private final SystemMapper systemMapper;
     private final I18nService i18n;
+    private final PointsService pointsService;
 
     @Value("${app.storage.base-dir:./data/upload}")
     private String baseDir;
@@ -126,6 +128,69 @@ public class SystemService {
         } catch (Exception ignored) {
             // 埋点失败不影响主流程
         }
+    }
+
+    /** 传播与亲情帮办分享追踪：POST /api/v1/share/track */
+    public Map<String, Object> trackShare(String userId, String scene, String targetType, String targetId,
+                                          String channel, String sharerId, String title, String page, String ip) {
+        String safeScene = (scene == null || scene.isBlank()) ? "app_message" : scene.trim().replaceAll("[^a-zA-Z0-9_]", "");
+        if (safeScene.length() > 32) safeScene = safeScene.substring(0, 32);
+        String tType = (targetType == null || targetType.isBlank()) ? "page" : targetType.trim();
+        String tId = (targetId == null || targetId.isBlank()) ? "home" : targetId.trim();
+
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("scene", safeScene);
+        payload.put("targetType", tType);
+        payload.put("targetId", tId);
+        if (channel != null && !channel.isBlank()) payload.put("channel", channel.trim());
+        if (sharerId != null && !sharerId.isBlank()) payload.put("sharerId", sharerId.trim());
+        if (title != null && !title.isBlank()) payload.put("title", title.trim().substring(0, Math.min(80, title.trim().length())));
+
+        event(userId, "share_" + safeScene, page == null ? "" : page, payload, System.currentTimeMillis(), ip);
+
+        int pointsAwarded = 0;
+        if (userId != null && !userId.isBlank() && !"reflow".equals(safeScene)) {
+            pointsAwarded = pointsService.awardQuietly(
+                    userId, 3, "SHARE_POLICY", null,
+                    "转发村务政策/告知卡",
+                    "마을 정책·안내 카드 공유 참여",
+                    3);
+        }
+
+        long shareCount = 1L;
+        try {
+            shareCount = Math.max(1L, systemMapper.countShares(tType, tId));
+        } catch (Exception ignored) {
+        }
+
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("tracked", true);
+        out.put("scene", safeScene);
+        out.put("targetType", tType);
+        out.put("targetId", tId);
+        out.put("shareCount", shareCount);
+        out.put("pointsAwarded", pointsAwarded);
+        return out;
+    }
+
+    /** 记录微信订阅消息授权意愿：POST /api/v1/notify/subscribe */
+    public Map<String, Object> recordSubscribe(String userId, String bizType, String bizId,
+                                               String templateId, String status, String ip) {
+        String safeStatus = (status == null || status.isBlank()) ? "accept" : status.trim();
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("bizType", bizType == null ? "general" : bizType.trim());
+        payload.put("bizId", bizId == null ? "" : bizId.trim());
+        payload.put("templateId", templateId == null ? "" : templateId.trim());
+        payload.put("status", safeStatus);
+
+        event(userId, "wx_subscribe", "subscribe", payload, System.currentTimeMillis(), ip);
+
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("recorded", true);
+        out.put("status", safeStatus);
+        out.put("message", "accept".equals(safeStatus) || "simulated".equals(safeStatus)
+                ? "已开启办理进度微信提醒" : "已记录通知偏好");
+        return out;
     }
 
     public Map<String, Object> upload(MultipartFile file, String bizType, String bizId, String uploaderId) {

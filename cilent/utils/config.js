@@ -13,6 +13,8 @@ const config = {
   // AI 语音朗读：留空时默认走 `${BASE_URL}/ai/tts`，后端就绪后无需改代码
   // 也可填完整地址，例如 https://<host>/tts
   TTS_URL: '',
+  // 微信订阅消息模板 ID（留空时走演示优雅确认兜底；上线填入公众平台模板 ID 即可直连真实服务通知）
+  SUBSCRIBE_TMPL_ID: '',
   // 关闭静默自动登录：由登录页手动选择微信或账号密码
   AUTO_MOCK_LOGIN: false,
   STORAGE: {
@@ -21,8 +23,10 @@ const config = {
     LIKED: 'xct_liked',
     AI_HISTORY: 'xct_ai_history',
     AI_SESSIONS: 'xct_ai_sessions',
+    ACTIVE_AI_SESSION: 'xct_active_ai_session',
     PENDING_Q: 'xct_pending_q',
     PENDING_SESSION: 'xct_pending_session',
+    AGENT_PREFILL: 'xct_agent_prefill',
     TTS: 'xct_tts'
   }
 }

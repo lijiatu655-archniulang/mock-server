@@ -28,8 +28,22 @@ function uploadFile(filePath, bizType, name) {
         'X-Lang': i18n.getLang()
       }, token ? { Authorization: 'Bearer ' + token } : {}),
       success: function (res) {
+        if (res.statusCode === 401) {
+          const app = typeof getApp === 'function' ? getApp() : null
+          if (app && app.clearSession) app.clearSession()
+          else storage.clearAuth()
+          reject(new Error('登录已过期，请重新登录'))
+          return
+        }
         try {
           const body = JSON.parse(res.data || '{}')
+          if (body.code === 20001) {
+            const app = typeof getApp === 'function' ? getApp() : null
+            if (app && app.clearSession) app.clearSession()
+            else storage.clearAuth()
+            reject(new Error(body.message || '登录已过期，请重新登录'))
+            return
+          }
           if (body.code !== 0) {
             reject(new Error(body.message || '上传失败'))
             return

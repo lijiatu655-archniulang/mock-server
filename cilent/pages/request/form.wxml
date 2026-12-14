@@ -12,6 +12,22 @@
     </view>
   </view>
 
+  <view class="vision-fill-card">
+    <view class="vision-fill-row">
+      <view class="vision-fill-badge">✨ AI</view>
+      <view class="vision-fill-main">
+        <view class="vision-fill-title">{{lang === 'ko' ? '사진 찍고 AI 자동 입력' : '拍现场照 · AI 一键填表'}}</view>
+        <view class="vision-fill-desc">{{lang === 'ko' ? '사진을 올리면 AI가 제목과 내용을 대신 작성합니다' : '拍下问题现场或单据，AI 帮您自动写标题和情况'}}</view>
+      </view>
+      <view
+        class="vision-fill-btn {{visionLoading ? 'loading' : ''}}"
+        bindtap="{{photos.length ? 'onVisionFillExisting' : 'onQuickVisionFill'}}"
+        hover-class="press"
+      >{{visionLoading ? (lang === 'ko' ? '분석 중…' : '识别中…') : (photos.length ? (lang === 'ko' ? 'AI 자동입력' : 'AI 识图填表') : (lang === 'ko' ? '사진 선택' : '拍照识图'))}}</view>
+    </view>
+    <view class="vision-fill-tip" wx:if="{{visionTip}}">{{visionTip}}</view>
+  </view>
+
   <view class="form-card card">
     <view class="form-error" wx:if="{{error}}">{{error}}</view>
 
@@ -54,6 +70,9 @@
       <view class="field-label">
         <text>{{i18n.t('地点', lang)}}</text>
         <text class="field-optional">{{i18n.t('选填', lang)}}</text>
+        <view class="loc-pick-btn" bindtap="onChooseLocation" hover-class="press">
+          <text>📍 {{lang === 'ko' ? '지도 선택' : '地图选点'}}</text>
+        </view>
       </view>
       <input
         class="field-input"

@@ -67,10 +67,30 @@
       <text class="bar-heart">{{liked ? '♥' : '♡'}}</text>
       <text>{{likes}}</text>
     </view>
+    <view class="bar-poster" bindtap="onOpenPoster" hover-class="press">{{lang === 'ko' ? '카드' : '告知卡'}}</view>
     <button class="bar-share" open-type="share" hover-class="press">{{i18n.t('转发', lang)}}</button>
     <view class="bar-call" bindtap="onCall" hover-class="press">
       <image class="bar-call-icon" src="/assets/icons/icon-phone-white.png" mode="aspectFit"></image>
       <text>{{i18n.t('电话咨询', lang)}}</text>
+    </view>
+  </view>
+
+  <canvas type="2d" id="articlePoster" class="poster-canvas"></canvas>
+
+  <view class="poster-mask" wx:if="{{posterOpen}}" bindtap="onClosePoster">
+    <view class="poster-dialog" catchtap="noop">
+      <view class="poster-dialog-head">
+        <text class="poster-dialog-title">{{lang === 'ko' ? '정책 안내 카드' : '政策告知卡 · 转发给家人'}}</text>
+        <text class="poster-dialog-close" bindtap="onClosePoster">×</text>
+      </view>
+      <view class="poster-preview-wrap">
+        <view class="poster-loading" wx:if="{{posterLoading}}">{{lang === 'ko' ? '카드 생성 중…' : '正在生成高清告知卡…'}}</view>
+        <image wx:elif="{{posterPath}}" class="poster-img" src="{{posterPath}}" mode="widthFix" bindtap="onPreviewPoster"></image>
+      </view>
+      <view class="poster-actions">
+        <view class="poster-btn ghost" bindtap="onSavePoster" hover-class="press">{{lang === 'ko' ? '앨범 저장' : '保存到相册'}}</view>
+        <button class="poster-btn primary" open-type="share" hover-class="press">{{lang === 'ko' ? '가족·단체방 공유' : '转发给微信群/家人'}}</button>
+      </view>
     </view>
   </view>
 </view>

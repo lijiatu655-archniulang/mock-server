@@ -48,6 +48,18 @@ app:
       top-k: 4
       min-score: 0.2
       history-rounds: 3
+    vision:
+      enabled: ${AI_VISION_ENABLED:false}
+      base-url: ${AI_VISION_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+      api-key: ${AI_VISION_API_KEY:}
+      model: ${AI_VISION_MODEL:qwen-vl-plus}
+      timeout-ms: 35000
+    asr:
+      enabled: ${AI_ASR_ENABLED:false}
+      base-url: ${AI_ASR_BASE_URL:https://api.openai.com/v1}
+      api-key: ${AI_ASR_API_KEY:}
+      model: ${AI_ASR_MODEL:whisper-1}
+      timeout-ms: 25000
   tts:
     enabled: ${TTS_ENABLED:true}
     base-url: ${TTS_BASE_URL:https://translate.google.com/translate_tts}

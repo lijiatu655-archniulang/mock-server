@@ -36,7 +36,11 @@ Page({
     requests: [],
     requestTotal: 0,
     requestLoading: false,
-    stats: null
+    stats: null,
+    analytics: null,
+    analyticsLoading: false,
+    aiBrief: null,
+    briefLoading: false
   },
 
   onLoad() {
@@ -77,7 +81,8 @@ Page({
       this.loadSummary(),
       this.loadNotices(),
       this.loadRequests(),
-      this.loadStats()
+      this.loadStats(),
+      this.loadAnalytics()
     ]).then(function () {
       self.setData({ loading: false })
       self.loadedOnce = true
@@ -135,13 +140,46 @@ Page({
     })
   },
 
+  loadAnalytics() {
+    const self = this
+    this.setData({ analyticsLoading: true })
+    return workbenchApi.getAnalytics().then(function (res) {
+      self.setData({
+        analytics: res || null,
+        analyticsLoading: false
+      })
+    }).catch(function () {
+      self.setData({ analyticsLoading: false })
+    })
+  },
+
+  onGenerateBrief() {
+    const self = this
+    if (this.data.briefLoading) return
+    this.setData({ briefLoading: true })
+    workbenchApi.generateAiBrief().then(function (res) {
+      self.setData({
+        aiBrief: res || null,
+        briefLoading: false
+      })
+      wx.showToast({
+        title: self.data.lang === 'ko' ? 'AI 브리핑이 생성되었습니다' : '村情简报已生成',
+        icon: 'none'
+      })
+    }).catch(function (err) {
+      self.setData({ briefLoading: false })
+      wx.showToast({ title: (err && err.message) || '简报生成失败，请稍后重试', icon: 'none' })
+    })
+  },
+
   onTab(e) {
     const tab = e.currentTarget.dataset.tab
     if (!tab || tab === this.data.tab) return
     this.setData({ tab: tab })
-    if (tab === 'notices') this.loadNotices()
-    if (tab === 'requests') this.loadRequests()
-    if (tab === 'stats') this.loadStats()
+    if (tab === 'notices') this.loadNotices().catch(function () {})
+    if (tab === 'requests') this.loadRequests().catch(function () {})
+    if (tab === 'stats') this.loadStats().catch(function () {})
+    if (tab === 'analytics') this.loadAnalytics()
   },
 
   onRefresh() {
@@ -303,6 +341,11 @@ Page({
 
   goStats() {
     this.setData({ tab: 'stats' })
+  },
+
+  goAnalytics() {
+    this.setData({ tab: 'analytics' })
+    this.loadAnalytics()
   },
 
   noop() {}

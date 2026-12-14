@@ -1,5 +1,7 @@
 {
   "navigationBarTitleText": "诉求处理",
-  "backgroundColor": "#F6F2F0",
+  "navigationBarBackgroundColor": "#142947",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#F3F5F8",
   "backgroundTextStyle": "dark"
 }

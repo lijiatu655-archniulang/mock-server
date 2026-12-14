@@ -1,6 +1,8 @@
 {
   "navigationBarTitleText": "管理员工作台",
+  "navigationBarBackgroundColor": "#142947",
+  "navigationBarTextStyle": "white",
   "enablePullDownRefresh": true,
-  "backgroundColor": "#F6F2F0",
+  "backgroundColor": "#F3F5F8",
   "backgroundTextStyle": "dark"
 }

@@ -1,6 +1,9 @@
 const govApi = require('../../api/gov')
 const upload = require('../../utils/upload')
 const config = require('../../utils/config')
+const storage = require('../../utils/storage')
+const i18n = require('../../utils/i18n')
+const wechat = require('../../utils/wechat')
 
 Page({
   data: {
@@ -29,10 +32,16 @@ Page({
     }
     this.setData({ loading: true, error: '' })
     govApi.getItem(code).then(function (item) {
+      const prefill = storage.consumeAgentPrefill('gov_apply')
+      const prefillMap = (prefill && prefill.code === code && prefill.fields && typeof prefill.fields === 'object')
+        ? prefill.fields : null
+      let filledCount = 0
       const fields = (item.formFields || []).map(function (field, index) {
+        const autoVal = prefillMap && prefillMap[field.label] ? String(prefillMap[field.label]) : ''
+        if (autoVal) filledCount += 1
         return Object.assign({}, field, {
           key: 'f' + index,
-          value: ''
+          value: autoVal
         })
       })
       const materials = (item.materials || []).map(function (material, index) {
@@ -48,6 +57,13 @@ Page({
         materials: materials,
         loading: false
       })
+      if (filledCount > 0) {
+        wx.showToast({
+          title: i18n.getLang() === 'ko' ? 'AI가 신청 항목을 자동 입력했습니다' : 'AI 小贾已预填 ' + filledCount + ' 项信息，请核对',
+          icon: 'none',
+          duration: 2200
+        })
+      }
       wx.setNavigationBarTitle({ title: item.shortName || '在线申报' })
     }).catch(function (err) {
       self.setData({
@@ -161,7 +177,9 @@ Page({
   },
 
   submit() {
+    if (this.data.submitting) return
     const self = this
+    const ko = i18n.getLang() === 'ko'
     const formData = {}
     this.data.fields.forEach(function (field) {
       formData[field.label] = field.value
@@ -170,35 +188,43 @@ Page({
       return material.uploaded && material.filePath
     })
     this.setData({ submitting: true, formError: '' })
-    wx.showLoading({ title: '正在提交', mask: true })
 
-    let uploadTask = Promise.resolve([])
-    if (selected.length && !config.USE_MOCK) {
-      uploadTask = Promise.all(selected.map(function (material) {
-        return upload.uploadFile(material.filePath, 'apply_material', material.name)
-      }))
-    }
-
-    uploadTask.then(function (files) {
-      return govApi.createApply({
-        itemCode: self.data.code,
-        formData: formData,
-        materialNames: selected.map(function (material) {
-          return material.name
-        }),
-        fileIds: (files || []).map(function (file) {
-          return file.id
-        }).filter(Boolean)
-      })
-    }).then(function (apply) {
-      wx.hideLoading()
-      self.setData({ submitting: false })
-      wx.showToast({ title: '提交成功', icon: 'success' })
-      setTimeout(function () {
-        wx.redirectTo({
-          url: '/pages/gov/apply-detail?id=' + apply.id + '&created=1'
+    wechat.requestProgressSubscribe('gov_apply').then(function (subRes) {
+      wx.showLoading({ title: ko ? '제출 중' : '正在提交', mask: true })
+      let uploadTask = Promise.resolve([])
+      if (selected.length && !config.USE_MOCK) {
+        uploadTask = Promise.all(selected.map(function (material) {
+          return upload.uploadFile(material.filePath, 'apply_material', material.name)
+        }))
+      }
+      return uploadTask.then(function (files) {
+        return govApi.createApply({
+          itemCode: self.data.code,
+          formData: formData,
+          materialNames: selected.map(function (material) {
+            return material.name
+          }),
+          fileIds: (files || []).map(function (file) {
+            return file.id
+          }).filter(Boolean)
         })
-      }, 700)
+      }).then(function (apply) {
+        wechat.saveSubscribeResult('gov_apply', apply.id, subRes)
+        wx.hideLoading()
+        self.setData({ submitting: false })
+        const subOk = subRes && (subRes.status === 'accept' || subRes.status === 'simulated')
+        wx.showToast({
+          title: ko
+            ? (subOk ? '제출 완료 · 알림 설정됨' : '제출 완료')
+            : (subOk ? '提交成功 · 已开启进度通知' : '提交成功'),
+          icon: 'success'
+        })
+        setTimeout(function () {
+          wx.redirectTo({
+            url: '/pages/gov/apply-detail?id=' + apply.id + '&created=1'
+          })
+        }, 700)
+      })
     }).catch(function (err) {
       wx.hideLoading()
       self.setData({

@@ -3,8 +3,7 @@ const login = await fetch(BASE + "/auth/mock-login", { method: "POST", headers: 
 const token = login.data.token;
 const cases = [
   ["POST", "/workbench/visits"], ["GET", "/workbench/visits"],
-  ["POST", "/workbench/events"], ["POST", "/workbench/events/e1/transfer"],
-  ["POST", "/ai/agent/exec"], ["POST", "/share/track"], ["GET", "/points"]
+  ["POST", "/workbench/events"], ["POST", "/workbench/events/e1/transfer"]
 ];
 let pass = 0;
 for (const [m, p] of cases) {

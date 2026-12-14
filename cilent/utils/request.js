@@ -65,10 +65,13 @@ function request(options) {
       header: header,
       timeout: config.TIMEOUT,
       success: function (res) {
-        const body = res.data || {}
-        const traceId = body.traceId || res.header['X-Trace-Id'] || ''
+        const body = (res.data && typeof res.data === 'object') ? res.data : {}
+        const headers = res.header || {}
+        const traceId = body.traceId || headers['X-Trace-Id'] || headers['x-trace-id'] || ''
         if (res.statusCode === 401 || body.code === 20001) {
-          storage.clearAuth()
+          const app = typeof getApp === 'function' ? getApp() : null
+          if (app && app.clearSession) app.clearSession()
+          else storage.clearAuth()
           reject(normalizeError('登录已过期，请重新进入小程序', 20001, traceId))
           return
         }

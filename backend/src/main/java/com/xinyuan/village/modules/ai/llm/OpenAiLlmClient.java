@@ -29,9 +29,10 @@ public class OpenAiLlmClient implements LlmClient {
 
     private final AiProperties props;
     private final ObjectMapper mapper;
+    private final HttpClient httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
     private HttpClient client() {
-        return HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+        return httpClient;
     }
 
     private ObjectNode body(List<LlmMessage> messages, boolean stream) {
@@ -81,19 +82,21 @@ public class OpenAiLlmClient implements LlmClient {
         try {
             HttpResponse<InputStream> resp = client().send(request(body(messages, true)),
                     HttpResponse.BodyHandlers.ofInputStream());
-            if (resp.statusCode() >= 400) {
-                throw new IllegalStateException("llm http " + resp.statusCode());
-            }
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(resp.body(), StandardCharsets.UTF_8))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    if (!line.startsWith("data:")) continue;
-                    String data = line.substring(5).trim();
-                    if (data.isEmpty() || "[DONE]".equals(data)) continue;
-                    JsonNode node = mapper.readTree(data);
-                    String delta = node.path("choices").path(0).path("delta").path("content").asText("");
-                    if (!delta.isEmpty()) handler.onDelta(delta);
+            try (InputStream body = resp.body()) {
+                if (resp.statusCode() >= 400) {
+                    throw new IllegalStateException("llm http " + resp.statusCode());
+                }
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(body, StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        if (!line.startsWith("data:")) continue;
+                        String data = line.substring(5).trim();
+                        if (data.isEmpty() || "[DONE]".equals(data)) continue;
+                        JsonNode node = mapper.readTree(data);
+                        String delta = node.path("choices").path(0).path("delta").path("content").asText("");
+                        if (!delta.isEmpty()) handler.onDelta(delta);
+                    }
                 }
             }
         } catch (Exception e) {

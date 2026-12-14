@@ -1,0 +1,160 @@
+<wxs module="i18n" src="../../utils/i18n.wxs"></wxs>
+<view class="page points-page">
+  <view class="pts-hero">
+    <view class="pts-hero-top">
+      <view class="pts-hero-left">
+        <view class="pts-kicker">{{lang === 'ko' ? '신원촌 마을 거버넌스 포인트' : '新源村 · 乡村治理积分制'}}</view>
+        <view class="pts-balance-row">
+          <text class="pts-balance">{{balance}}</text>
+          <text class="pts-unit">{{lang === 'ko' ? '점' : '分'}}</text>
+          <view class="pts-level" wx:if="{{level}}">{{level}}</view>
+        </view>
+      </view>
+      <view
+        class="checkin-btn {{checkedInToday ? 'done' : ''}}"
+        bindtap="onCheckin"
+        hover-class="press"
+      >
+        <text>{{checkedInToday ? (lang === 'ko' ? '✓ 출석 완료' : '✓ 今日已签') : (lang === 'ko' ? '📅 출석 +5점' : '📅 每日签到 +5')}}</text>
+      </view>
+    </view>
+
+    <view class="pts-summary">
+      <view class="pts-stat">
+        <text class="pts-stat-val">{{totalEarned}}</text>
+        <text class="pts-stat-label">{{lang === 'ko' ? '누적 적립' : '累计获得'}}</text>
+      </view>
+      <view class="pts-stat-sep"></view>
+      <view class="pts-stat">
+        <text class="pts-stat-val">{{totalRedeemed}}</text>
+        <text class="pts-stat-label">{{lang === 'ko' ? '누적 교환' : '累计兑换'}}</text>
+      </view>
+      <view class="pts-stat-sep"></view>
+      <view class="pts-stat">
+        <text class="pts-stat-val">{{redemptions.length}}</text>
+        <text class="pts-stat-label">{{lang === 'ko' ? '교환 쿠폰' : '待核销单'}}</text>
+      </view>
+    </view>
+
+    <view class="pts-pickup">
+      <text>📍 {{pickupLocation}}</text>
+    </view>
+  </view>
+
+  <view class="pts-tabs">
+    <view class="pts-tab {{tab === 'shop' ? 'on' : ''}}" data-tab="shop" bindtap="onTab">{{lang === 'ko' ? '포인트 마트' : '积分超市'}}</view>
+    <view class="pts-tab {{tab === 'rules' ? 'on' : ''}}" data-tab="rules" bindtap="onTab">{{lang === 'ko' ? '적립 방법' : '赚积分'}}</view>
+    <view class="pts-tab {{tab === 'ledger' ? 'on' : ''}}" data-tab="ledger" bindtap="onTab">{{lang === 'ko' ? '적립 내역' : '积分明细'}}</view>
+    <view class="pts-tab {{tab === 'vouchers' ? 'on' : ''}}" data-tab="vouchers" bindtap="onTab">{{lang === 'ko' ? '교환 코드' : '兑换码'}}</view>
+  </view>
+
+  <view class="state-box card" wx:if="{{needLogin}}">
+    <view class="state-emoji">★</view>
+    <view class="state-title">{{lang === 'ko' ? '로그인 후 이용 가능합니다' : '登录后查看您的村务积分'}}</view>
+    <view class="state-desc">{{lang === 'ko' ? '출석, 민원 참여, 간담회 신청으로 포인트를 모아 생필품으로 교환하세요.' : '参与村务建言、线上奶茶会、政策分享即可攒积分，兑换村部日用品。'}}</view>
+    <view class="state-action" bindtap="onGoLogin">{{lang === 'ko' ? '로그인하기' : '去登录'}}</view>
+  </view>
+
+  <view class="gift-grid" wx:elif="{{loading && !loadedOnce}}">
+    <view class="gift-card card" wx:for="{{[1,2,3,4]}}" wx:key="*this">
+      <view class="sk-block" style="width:100%;height:156rpx;border-radius:0;"></view>
+      <view class="gift-body">
+        <view class="sk-block" style="width:76%;height:28rpx;"></view>
+        <view class="sk-block" style="width:92%;height:22rpx;margin-top:12rpx;"></view>
+        <view class="sk-block" style="width:100%;height:64rpx;margin-top:20rpx;border-radius:999rpx;"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="state-box card" wx:elif="{{error}}">
+    <view class="state-emoji">!</view>
+    <view class="state-title">{{lang === 'ko' ? '불러오지 못했습니다' : '积分数据加载失败'}}</view>
+    <view class="state-desc">{{error}}</view>
+    <view class="state-action" bindtap="loadData">{{lang === 'ko' ? '다시 시도' : '重新加载'}}</view>
+  </view>
+
+  <block wx:else>
+    <!-- 1. 积分超市 -->
+    <view class="gift-grid" wx:if="{{tab === 'shop'}}">
+      <view class="gift-card card" wx:for="{{gifts}}" wx:key="id">
+        <view class="gift-top" style="background:{{item.tint}};">
+          <text class="gift-icon">{{item.icon}}</text>
+          <text class="gift-cat">{{item.category}}</text>
+        </view>
+        <view class="gift-body">
+          <view class="gift-name line-1">{{item.name}}</view>
+          <view class="gift-desc line-2">{{item.desc}}</view>
+          <view class="gift-meta">
+            <text class="gift-cost">{{item.pointsCost}} {{lang === 'ko' ? '점' : '积分'}}</text>
+            <text class="gift-stock">{{lang === 'ko' ? ('재고 ' + item.stock) : ('余 ' + item.stock + ' 件')}}</text>
+          </view>
+          <view
+            class="gift-btn {{item.canRedeem ? '' : 'disabled'}}"
+            data-id="{{item.id}}"
+            data-name="{{item.name}}"
+            data-cost="{{item.pointsCost}}"
+            bindtap="onRedeem"
+            hover-class="press"
+          >{{item.stock <= 0 ? (lang === 'ko' ? '품절' : '已兑完') : (item.canRedeem ? (lang === 'ko' ? '바로 교환' : '立即兑换') : (lang === 'ko' ? '포인트 부족' : '积分不足'))}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 2. 赚积分指南 -->
+    <view class="card list-card" wx:elif="{{tab === 'rules'}}">
+      <view class="list-head">{{lang === 'ko' ? '마을 활동으로 포인트 적립하기' : '参与村务治理 · 轻松赚积分'}}</view>
+      <view
+        class="rule-row"
+        wx:for="{{rules}}"
+        wx:key="code"
+        data-code="{{item.code}}"
+        data-route="{{item.route}}"
+        bindtap="onRuleTap"
+        hover-class="press"
+      >
+        <view class="rule-main">
+          <view class="rule-title">{{item.title}}</view>
+          <view class="rule-pts">{{item.points}} {{lang === 'ko' ? '점' : '分'}}</view>
+        </view>
+        <view class="rule-go">{{item.code === 'checkin' ? (checkedInToday ? (lang === 'ko' ? '완료' : '已签') : (lang === 'ko' ? '출석' : '去签到')) : (lang === 'ko' ? '이동' : '去参与')}}</view>
+      </view>
+    </view>
+
+    <!-- 3. 积分明细 -->
+    <view class="card list-card" wx:elif="{{tab === 'ledger'}}">
+      <view class="list-head">{{lang === 'ko' ? '최근 포인트 내역' : '最近积分明细'}}</view>
+      <view class="empty-tip" wx:if="{{!ledger.length}}">{{lang === 'ko' ? '아직 포인트 내역이 없습니다' : '暂无积分记录'}}</view>
+      <view class="ledger-row" wx:for="{{ledger}}" wx:key="id">
+        <view class="ledger-main">
+          <view class="ledger-title">{{item.title}}</view>
+          <view class="ledger-time">{{item.createdAt}}</view>
+        </view>
+        <view class="ledger-delta {{item.delta > 0 ? 'plus' : 'minus'}}">{{item.delta > 0 ? ('+' + item.delta) : item.delta}}</view>
+      </view>
+    </view>
+
+    <!-- 4. 我的兑换码 -->
+    <view class="voucher-list" wx:else>
+      <view class="card empty-card" wx:if="{{!redemptions.length}}">
+        <view class="empty-tip">{{lang === 'ko' ? '아직 교환한 상품이 없습니다. 포인트 마트에서 생필품으로 교환해 보세요.' : '还没有兑换记录，去积分超市兑换实用日用品吧。'}}</view>
+      </view>
+      <view class="voucher-card card" wx:for="{{redemptions}}" wx:key="id">
+        <view class="voucher-head">
+          <text class="voucher-name">{{item.giftName}}</text>
+          <text class="voucher-status">{{item.statusLabel}}</text>
+        </view>
+        <view class="voucher-code-box" data-code="{{item.redeemCode}}" bindtap="onCopyCode" hover-class="press">
+          <view>
+            <view class="voucher-code-label">{{lang === 'ko' ? '촌위원회 수령 핵실 코드 (터치하여 복사)' : '村部领取核销码（点击复制）'}}</view>
+            <view class="voucher-code">{{item.redeemCode}}</view>
+          </view>
+          <view class="voucher-copy">{{lang === 'ko' ? '복사' : '复制'}}</view>
+        </view>
+        <view class="voucher-foot">
+          <text>-{{item.pointsCost}} {{lang === 'ko' ? '점' : '分'}}</text>
+          <text>{{item.createdAt}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

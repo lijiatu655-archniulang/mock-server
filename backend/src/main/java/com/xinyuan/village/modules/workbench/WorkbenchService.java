@@ -144,6 +144,8 @@ public class WorkbenchService {
         Map<String, Object> r = mapper.requestDetail(id);
         if (r == null) throw new BizException(ErrorCode.PARAM_INVALID, "诉求不存在");
         r.put("statusLabel", STATUS.getOrDefault(String.valueOf(r.get("status")), String.valueOf(r.get("status"))));
+        Object rawPhotos = r.get("photos");
+        r.put("photos", rawPhotos instanceof String s ? imageList(s) : (rawPhotos instanceof List<?> ? rawPhotos : List.of()));
         r.put("logs", mapper.requestLogs(id));
         List<Map<String, Object>> replies = new ArrayList<>();
         for (Map<String, Object> rp : mapper.requestReplies(id)) {
@@ -173,17 +175,20 @@ public class WorkbenchService {
     @Transactional
     public Map<String, Object> reply(String id, String content, List<String> images, String operator) {
         if (content == null || content.isBlank()) throw new BizException(ErrorCode.PARAM_INVALID, "请填写回复内容");
+        String trimmed = content.trim();
+        if (trimmed.length() > 500) throw new BizException(ErrorCode.PARAM_INVALID, "回复内容不能超过 500 字");
         Map<String, Object> r = mapper.requestDetail(id);
         if (r == null) throw new BizException(ErrorCode.PARAM_INVALID, "诉求不存在");
         String status = String.valueOf(r.get("status"));
-        if ("COMPLETED".equals(status) || "CLOSED".equals(status)) {
+        if ("COMPLETED".equals(status) || "CLOSED".equals(status) || "RATED".equals(status)) {
             throw new BizException(ErrorCode.PARAM_INVALID, "该诉求已办结，不能回复");
         }
         int sort = mapper.maxReplySort(id) + 1;
-        mapper.insertRequestReply(id, MIN.format(LocalDateTime.now()), operator, content.trim(), imageJson(images), sort);
+        mapper.insertRequestReply(id, MIN.format(LocalDateTime.now()), operator, trimmed, imageJson(images), sort);
         if (!"PROCESSING".equals(status)) {
             mapper.updateRequestStatus(id, "PROCESSING");
-            log(id, "PROCESSING", "已回复", operator, content.trim());
+            String logNote = trimmed.length() > 250 ? trimmed.substring(0, 250) + "..." : trimmed;
+            log(id, "PROCESSING", "已回复", operator, logNote);
         }
         return requestDetail(id);
     }
@@ -193,7 +198,9 @@ public class WorkbenchService {
         Map<String, Object> r = mapper.requestDetail(id);
         if (r == null) throw new BizException(ErrorCode.PARAM_INVALID, "诉求不存在");
         String status = String.valueOf(r.get("status"));
-        if ("COMPLETED".equals(status)) throw new BizException(ErrorCode.PARAM_INVALID, "该诉求已办结");
+        if ("COMPLETED".equals(status) || "RATED".equals(status) || "CLOSED".equals(status)) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "该诉求已办结");
+        }
         mapper.updateRequestStatus(id, "COMPLETED");
         log(id, "COMPLETED", "已办结", operator, "办结归档");
         return requestDetail(id);

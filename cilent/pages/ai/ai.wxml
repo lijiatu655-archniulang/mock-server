@@ -8,7 +8,7 @@
       </view>
       <view class="head-main">
         <view class="head-name">
-          新源小贾
+          {{i18n.t('新源小贾', lang)}}
           <view class="online-dot"></view>
           <text class="online-text">{{i18n.t('在线', lang)}}</text>
         </view>
@@ -46,6 +46,11 @@
         <view class="date-text">{{i18n.t('今天 · 新源村', lang)}}</view>
       </view>
 
+      <view class="translate-bar" wx:if="{{translatingLang}}">
+        <view class="translate-dot"></view>
+        <text>{{lang === 'ko' ? '이전 대화 기록을 조선어로 번역하는 중…' : '正在将历史对话同步为简体中文…'}}</text>
+      </view>
+
       <view class="login-gate" wx:if="{{needLogin}}">
         <view class="gate-badge">AI</view>
         <view class="gate-title">{{i18n.t('登录后使用 AI 小贾', lang)}}</view>
@@ -57,6 +62,14 @@
       <block wx:for="{{messages}}" wx:key="id">
         <view class="msg-row user-row" wx:if="{{item.role === 'user'}}">
           <view class="bubble user-bubble">
+            <image
+              wx:if="{{item.imageUrl}}"
+              class="user-msg-img"
+              src="{{item.imageUrl}}"
+              mode="aspectFill"
+              data-src="{{item.imageUrl}}"
+              bindtap="onPreviewMsgImage"
+            ></image>
             <text class="msg-text">{{item.content}}</text>
           </view>
           <view class="msg-avatar user-avatar">{{userAvatar}}</view>
@@ -68,13 +81,30 @@
           </view>
           <view class="msg-body">
             <view class="bubble ai-bubble {{item.error ? 'error-bubble' : ''}}">
+              <view class="trace-box" wx:if="{{item.trace && item.trace.length}}">
+                <view class="trace-toggle" data-index="{{index}}" bindtap="onToggleTrace" hover-class="press">
+                  <view class="trace-dot"></view>
+                  <text class="trace-label">{{lang === 'ko' ? ('AI 워크플로우 · ' + item.trace.length + '단계') : ('AI 帮办与依据链 · ' + item.trace.length + ' 步')}}</text>
+                  <text class="trace-arrow">{{item.traceOpen ? '▴' : '▾'}}</text>
+                </view>
+                <view class="trace-list" wx:if="{{item.traceOpen}}">
+                  <view class="trace-step" wx:for="{{item.trace}}" wx:key="step" wx:for-item="st">
+                    <text class="trace-step-no">{{st.step}}</text>
+                    <view class="trace-step-body">
+                      <text class="trace-step-title">{{st.title}}：</text>
+                      <text class="trace-step-detail">{{st.detail}}</text>
+                    </view>
+                  </view>
+                </view>
+              </view>
+
               <view class="typing" wx:if="{{item.streaming && !item.content}}">
                 <view class="typing-dots">
                   <view class="typing-dot"></view>
                   <view class="typing-dot"></view>
                   <view class="typing-dot"></view>
                 </view>
-                <text>{{i18n.t('正在查找本地政策…', lang)}}</text>
+                <text>{{item.loadingText || i18n.t('正在查找本地政策…', lang)}}</text>
               </view>
               <block wx:else>
                 <text class="msg-text">{{item.content}}</text>
@@ -84,10 +114,69 @@
               <view class="stopped-note" wx:if="{{item.stopped}}">{{i18n.t('已停止生成', lang)}}</view>
               <view class="degraded-note" wx:if="{{item.degraded}}">{{i18n.t('网络波动，已切换为普通回答', lang)}}</view>
 
+              <view class="agent-card" wx:if="{{item.agentAction}}">
+                <view class="agent-head">
+                  <view class="agent-badge">{{i18n.t(item.agentAction.badge, lang)}}</view>
+                  <view class="agent-title line-1">{{i18n.t(item.agentAction.title, lang)}}</view>
+                </view>
+
+                <!-- 1. 个人办件/诉求进度直查卡片 -->
+                <block wx:if="{{item.agentAction.type === 'progress_list'}}">
+                  <view class="agent-summary">{{item.agentAction.summary}}</view>
+                  <view class="agent-progress-list" wx:if="{{item.agentAction.items && item.agentAction.items.length}}">
+                    <view
+                      class="agent-progress-item"
+                      wx:for="{{item.agentAction.items}}"
+                      wx:key="id"
+                      wx:for-item="pi"
+                      data-route="{{pi.route}}"
+                      bindtap="onAgentLink"
+                      hover-class="press"
+                    >
+                      <view class="agent-kind">{{i18n.t(pi.kindLabel, lang)}}</view>
+                      <view class="agent-progress-main">
+                        <view class="agent-progress-title line-1">{{pi.title}}</view>
+                        <view class="agent-progress-meta">{{pi.no}} · {{pi.time}}</view>
+                      </view>
+                      <view class="agent-status">{{i18n.t(pi.statusLabel, lang)}}</view>
+                    </view>
+                  </view>
+                  <view class="agent-links">
+                    <view class="agent-btn ghost" data-route="{{item.agentAction.appliesRoute}}" bindtap="onAgentLink" hover-class="press">{{lang === 'ko' ? '전체 민원' : '全部办件'}}</view>
+                    <view class="agent-btn ghost" data-route="{{item.agentAction.requestsRoute}}" bindtap="onAgentLink" hover-class="press">{{lang === 'ko' ? '전체 요청' : '全部诉求'}}</view>
+                  </view>
+                </block>
+
+                <!-- 2 & 3. 诉求预填 / 政务家庭补贴匹配帮办卡片 -->
+                <block wx:else>
+                  <view class="agent-fields" wx:if="{{item.agentAction.fields && item.agentAction.fields.length}}">
+                    <view class="agent-field" wx:for="{{item.agentAction.fields}}" wx:key="label" wx:for-item="af">
+                      <text class="agent-field-label">{{i18n.t(af.label, lang)}}</text>
+                      <text class="agent-field-val">{{i18n.t(af.value, lang)}}</text>
+                    </view>
+                  </view>
+                  <view class="agent-links">
+                    <view
+                      class="agent-btn ghost"
+                      wx:if="{{item.agentAction.secondaryRoute}}"
+                      data-route="{{item.agentAction.secondaryRoute}}"
+                      bindtap="onAgentLink"
+                      hover-class="press"
+                    >{{i18n.t(item.agentAction.secondaryText, lang)}}</view>
+                    <view
+                      class="agent-btn primary"
+                      data-index="{{index}}"
+                      bindtap="onAgentPrimary"
+                      hover-class="press"
+                    >{{i18n.t(item.agentAction.buttonText, lang)}}</view>
+                  </view>
+                </block>
+              </view>
+
               <view class="refs" wx:if="{{item.refs.length}}">
                 <view class="refs-head">
                   <view class="refs-line"></view>
-                  <text>依据 · {{item.refs.length}} 条</text>
+                  <text>{{lang === 'ko' ? ('근거 · ' + item.refs.length + '건') : ('依据 · ' + item.refs.length + ' 条')}}</text>
                 </view>
                 <view
                   class="ref-card"
@@ -100,8 +189,8 @@
                 >
                   <view class="ref-type">{{ref.type === 'item' ? i18n.t('事项', lang) : i18n.t('政策', lang)}}</view>
                   <view class="ref-main">
-                    <view class="ref-title line-1">{{ref.title}}</view>
-                    <view class="ref-source line-1">{{ref.source}}</view>
+                    <view class="ref-title line-1">{{i18n.t(ref.title, lang)}}</view>
+                    <view class="ref-source line-1">{{i18n.t(ref.source, lang)}}</view>
                   </view>
                   <view class="arrow"></view>
                 </view>
@@ -143,17 +232,53 @@
                 wx:for="{{item.followUps}}"
                 wx:key="*this"
                 wx:for-item="q"
-                data-text="{{q}}"
+                data-text="{{i18n.t(q, lang)}}"
                 bindtap="onFollowUp"
                 hover-class="press"
-              >{{q}}</view>
+              >{{i18n.t(q, lang)}}</view>
             </view>
           </view>
         </view>
       </block>
 
       <view class="suggest-card" wx:if="{{!needLogin && messages.length === 1 && suggestions.length}}">
+        <view class="elder-quick-row">
+          <view class="elder-quick-btn voice" bindtap="onQuickVoiceEntry" hover-class="press">
+            <text class="elder-quick-icon">🎤</text>
+            <view class="elder-quick-text">
+              <view class="elder-quick-title">{{lang === 'ko' ? '음성으로 묻기' : '按住说话问小贾'}}</view>
+              <view class="elder-quick-sub">{{lang === 'ko' ? '타이핑 없이 말로 질문' : '免打字 · 支持自动朗读'}}</view>
+            </view>
+          </view>
+          <view class="elder-quick-btn photo" bindtap="onPickPhotoAsk" hover-class="press">
+            <text class="elder-quick-icon">📷</text>
+            <view class="elder-quick-text">
+              <view class="elder-quick-title">{{lang === 'ko' ? '공지 사진 찍어 묻기' : '拍纸质通知问小贾'}}</view>
+              <view class="elder-quick-sub">{{lang === 'ko' ? '쉬운 말로 읽어 드려요' : '拍单据证件 · 讲大白话'}}</view>
+            </view>
+          </view>
+        </view>
+
         <view class="suggest-head">
+          <view class="suggest-title">{{lang === 'ko' ? 'AI 원스톱 도우미 체험' : 'AI 帮办 · 一句话直接办'}}</view>
+          <view class="suggest-sub">Agent</view>
+        </view>
+        <view class="agent-demo-list">
+          <view
+            class="agent-demo-item"
+            wx:for="{{agentDemos}}"
+            wx:key="id"
+            data-text="{{lang === 'ko' ? item.textKo : item.text}}"
+            bindtap="onSuggestion"
+            hover-class="press"
+          >
+            <view class="agent-demo-tag">{{lang === 'ko' ? item.tagKo : item.tag}}</view>
+            <text class="agent-demo-text line-1">{{lang === 'ko' ? item.textKo : item.text}}</text>
+            <view class="arrow"></view>
+          </view>
+        </view>
+
+        <view class="suggest-head suggest-head-gap">
           <view class="suggest-title">{{i18n.t('您可以这样问', lang)}}</view>
           <view class="suggest-sub">{{i18n.t('点一下就能问', lang)}}</view>
         </view>
@@ -189,7 +314,18 @@
 
   <view class="composer" wx:if="{{!needLogin}}">
     <view class="composer-box">
+      <view
+        class="composer-icon-btn {{voiceMode ? 'active' : ''}}"
+        bindtap="onToggleVoiceMode"
+        hover-class="press"
+      >{{voiceMode ? '⌨️' : '🎤'}}</view>
+      <view
+        class="composer-icon-btn"
+        bindtap="onPickPhotoAsk"
+        hover-class="press"
+      >📷</view>
       <textarea
+        wx:if="{{!voiceMode}}"
         class="composer-input"
         value="{{input}}"
         placeholder="{{i18n.t('输入您想问的事，如：医保怎么缴', lang)}}"
@@ -203,6 +339,17 @@
         bindconfirm="onSend"
       ></textarea>
       <view
+        wx:else
+        class="voice-hold-btn {{recording ? (recordCancel ? 'cancel' : 'recording') : ''}}"
+        catchtouchstart="onVoiceStart"
+        catchtouchmove="onVoiceMove"
+        catchtouchend="onVoiceEnd"
+        catchtouchcancel="onVoiceCancel"
+      >
+        <text>{{recording ? (recordCancel ? (lang === 'ko' ? '손을 떼면 취소됩니다' : '松开手指 取消发送') : (lang === 'ko' ? '듣고 있어요 · 떼면 전송' : '正在说话 · 松开发送')) : (lang === 'ko' ? '길게 눌러 말하기' : '按住 说话')}}</text>
+      </view>
+      <view
+        wx:if="{{!voiceMode || streaming}}"
         class="send-btn {{streaming ? 'stop-btn' : ''}} {{canSend || streaming ? '' : 'disabled'}}"
         bindtap="onSendOrStop"
         hover-class="press"
@@ -216,12 +363,101 @@
     </view>
     <view class="composer-foot">
       <text class="disclaimer">{{disclaimer}}</text>
-      <text class="char-count" wx:if="{{!streaming}}">{{input.length}}/200</text>
+      <text class="char-count" wx:if="{{!streaming && !voiceMode}}">{{input.length}}/200</text>
+      <text class="char-count" wx:elif="{{!streaming && voiceMode}}">{{lang === 'ko' ? '음성 모드' : '适老语音模式'}}</text>
       <text class="stop-hint" wx:else>{{i18n.t('正在回答 · 点右侧停止', lang)}}</text>
     </view>
   </view>
   <view class="login-composer" wx:else>
     <view class="login-composer-btn" bindtap="onGoLogin" hover-class="press">{{i18n.t('登录后提问', lang)}}</view>
     <view class="login-composer-note">{{i18n.t('未登录不能使用 AI 小贾', lang)}}</view>
+  </view>
+
+  <!-- 正在录音悬浮提示 -->
+  <view class="record-overlay" wx:if="{{recording}}">
+    <view class="record-box {{recordCancel ? 'cancel' : ''}}">
+      <view class="record-waves">
+        <view class="record-bar b1"></view>
+        <view class="record-bar b2"></view>
+        <view class="record-bar b3"></view>
+        <view class="record-bar b4"></view>
+        <view class="record-bar b5"></view>
+      </view>
+      <view class="record-time">{{recordSeconds}}s</view>
+      <view class="record-tip">{{recordCancel ? (lang === 'ko' ? '손을 떼면 녹음이 취소됩니다' : '松开手指，取消发送') : (lang === 'ko' ? '위로 밀어 취소 · 떼면 전송' : '上滑取消 · 松开自动识别')}}</view>
+    </view>
+  </view>
+
+  <!-- 语音确认与常用语音问句弹窗（无云端 ASR 密钥或无麦克风时兜底） -->
+  <view class="mm-mask" wx:if="{{voiceSheetOpen}}" bindtap="onCloseVoiceSheet">
+    <view class="mm-sheet" catchtap="onStopProp">
+      <view class="mm-sheet-head">
+        <text class="mm-sheet-title">{{lang === 'ko' ? '🎤 음성 질문 확인' : '🎤 语音提问确认'}}</text>
+        <text class="mm-sheet-close" bindtap="onCloseVoiceSheet">✕</text>
+      </view>
+      <view class="mm-sheet-tip" wx:if="{{voiceSheetTip}}">{{voiceSheetTip}}</view>
+      <textarea
+        class="mm-sheet-input"
+        value="{{voiceSheetText}}"
+        bindinput="onVoiceSheetInput"
+        maxlength="200"
+        auto-height
+        placeholder="{{lang === 'ko' ? '질문 내용을 확인하거나 수정해 주세요' : '可核对修改识别文字，或直接点选下方常用语音问句'}}"
+      ></textarea>
+      <view class="mm-chip-label">{{lang === 'ko' ? '어르신 자주 묻는 음성 질문' : '老人常用语音问句（点一下直接问）'}}</view>
+      <view class="mm-chip-list">
+        <view
+          class="mm-chip"
+          wx:for="{{voiceQuickPhrases}}"
+          wx:key="*this"
+          data-text="{{item}}"
+          bindtap="onPickVoicePhrase"
+          hover-class="press"
+        >{{item}}</view>
+      </view>
+      <view class="mm-sheet-actions">
+        <view class="mm-btn ghost" bindtap="onCloseVoiceSheet" hover-class="press">{{lang === 'ko' ? '취소' : '取消'}}</view>
+        <view class="mm-btn primary" bindtap="onSubmitVoiceSheet" hover-class="press">{{lang === 'ko' ? '소가에게 질문하기' : '发送给小贾'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 拍照问小贾确认弹窗 -->
+  <view class="mm-mask" wx:if="{{photoSheetOpen}}" bindtap="onClosePhotoSheet">
+    <view class="mm-sheet" catchtap="onStopProp">
+      <view class="mm-sheet-head">
+        <text class="mm-sheet-title">{{lang === 'ko' ? '📷 사진으로 소가에게 묻기' : '📷 拍纸质通知 / 证件问小贾'}}</text>
+        <text class="mm-sheet-close" bindtap="onClosePhotoSheet">✕</text>
+      </view>
+      <view class="photo-preview-row">
+        <image class="photo-preview-img" src="{{photoTempPath}}" mode="aspectFill"></image>
+        <view class="photo-preview-side">
+          <view class="photo-preview-title">{{lang === 'ko' ? '사진이 선택되었습니다' : '已拍摄 / 选择照片'}}</view>
+          <view class="photo-preview-desc">{{lang === 'ko' ? '아래 주제를 선택하거나 궁금한 점을 적으면 쉬운 말로 읽어 드립니다.' : '点选下方场景或输入一句话，小贾帮您讲大白话并支持语音朗读。'}}</view>
+        </view>
+      </view>
+      <view class="mm-chip-list">
+        <view
+          class="mm-chip {{photoChipIndex === index ? 'on' : ''}}"
+          wx:for="{{lang === 'ko' ? photoChipsKo : photoChipsZh}}"
+          wx:key="*this"
+          data-index="{{index}}"
+          data-text="{{item}}"
+          bindtap="onSelectPhotoChip"
+          hover-class="press"
+        >{{item}}</view>
+      </view>
+      <input
+        class="mm-sheet-single"
+        value="{{photoHint}}"
+        bindinput="onPhotoHintInput"
+        maxlength="100"
+        placeholder="{{lang === 'ko' ? '궁금한 내용을 추가로 적어 주세요 (선택)' : '想让小贾重点看哪一项？可留空'}}"
+      />
+      <view class="mm-sheet-actions">
+        <view class="mm-btn ghost" bindtap="onClosePhotoSheet" hover-class="press">{{lang === 'ko' ? '취소' : '取消'}}</view>
+        <view class="mm-btn primary" bindtap="onSubmitPhotoAsk" hover-class="press">{{lang === 'ko' ? '쉬운 말로 읽어 주기' : '让小贾看图讲大白话'}}</view>
+      </view>
+    </view>
   </view>
 </view>

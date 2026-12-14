@@ -465,4 +465,66 @@ CREATE TABLE user_family_member (
   KEY idx_user (user_id)
 ) ENGINE=InnoDB COMMENT='居民家庭（V3）';
 
+DROP TABLE IF EXISTS biz_tea_signup;
+CREATE TABLE biz_tea_signup (
+  id         VARCHAR(32) NOT NULL,
+  meeting_id VARCHAR(16) NOT NULL,
+  user_id    VARCHAR(32) NOT NULL,
+  user_name  VARCHAR(64) DEFAULT NULL,
+  phone      VARCHAR(20) DEFAULT NULL,
+  created_at DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_meeting_user (meeting_id, user_id),
+  KEY idx_user (user_id, created_at)
+) ENGINE=InnoDB COMMENT='线上奶茶会报名记录';
+
+DROP TABLE IF EXISTS biz_point_ledger;
+CREATE TABLE biz_point_ledger (
+  id         VARCHAR(32)  NOT NULL,
+  user_id    VARCHAR(32)  NOT NULL,
+  delta      INT          NOT NULL COMMENT '正数为获得，负数为兑换扣减',
+  biz_type   VARCHAR(32)  NOT NULL COMMENT 'WELCOME/DAILY_CHECKIN/TEA_SIGNUP/REQUEST_SUBMIT/REQUEST_RATE/SHARE_POLICY/GIFT_REDEEM',
+  biz_id     VARCHAR(64)  DEFAULT NULL,
+  title      VARCHAR(128) NOT NULL,
+  title_ko   VARCHAR(128) DEFAULT NULL,
+  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_user_time (user_id, created_at),
+  KEY idx_user_biz (user_id, biz_type, created_at)
+) ENGINE=InnoDB COMMENT='村务治理积分流水';
+
+DROP TABLE IF EXISTS biz_point_gift;
+CREATE TABLE biz_point_gift (
+  id             VARCHAR(16)  NOT NULL,
+  name           VARCHAR(64)  NOT NULL,
+  name_ko        VARCHAR(64)  DEFAULT NULL,
+  desc_text      VARCHAR(160) DEFAULT NULL,
+  desc_ko        VARCHAR(160) DEFAULT NULL,
+  category       VARCHAR(32)  DEFAULT '日用品',
+  points_cost    INT          NOT NULL,
+  stock          INT          NOT NULL DEFAULT 20,
+  redeemed_count INT          NOT NULL DEFAULT 0,
+  icon           VARCHAR(8)   DEFAULT '🎁',
+  tint           VARCHAR(16)  DEFAULT '#FFF3EE',
+  sort           INT          NOT NULL DEFAULT 0,
+  status         TINYINT      NOT NULL DEFAULT 1,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB COMMENT='村务积分超市礼品';
+
+DROP TABLE IF EXISTS biz_point_redeem;
+CREATE TABLE biz_point_redeem (
+  id           VARCHAR(32) NOT NULL,
+  redeem_code  VARCHAR(24) NOT NULL,
+  user_id      VARCHAR(32) NOT NULL,
+  gift_id      VARCHAR(16) NOT NULL,
+  gift_name    VARCHAR(64) NOT NULL,
+  gift_name_ko VARCHAR(64) DEFAULT NULL,
+  points_cost  INT         NOT NULL,
+  status       VARCHAR(16) NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING待领取/CLAIMED已领取',
+  created_at   DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_redeem_code (redeem_code),
+  KEY idx_user_time (user_id, created_at)
+) ENGINE=InnoDB COMMENT='积分兑换核销单';
+
 SET FOREIGN_KEY_CHECKS = 1;
