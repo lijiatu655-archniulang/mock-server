@@ -327,17 +327,18 @@ function generatePoster(pageInstance, selector, options) {
       ctx.fillStyle = '#1F2329'
       ctx.font = 'bold 14px sans-serif'
       ctx.fillText(ko ? '위챗 「신원촌 정황통」 바로가기' : '转发给家人 · 一起帮爸妈办', 116, 418)
-      ctx.fillStyle = '#7E8690'
-      ctx.font = '11px sans-serif'
-      drawWrappedText(
-        ctx,
-        opts.footerTip || (ko ? '촌 당군민봉사센터 상담 전화 0432-64216888' : '长按保存发微信群 / 村党群服务中心 0432-64216888'),
-        116,
-        440,
-        W - 144,
-        17,
-        2
-      )
+      if (opts.footerTip) {
+        ctx.fillStyle = '#7E8690'
+        ctx.font = '11px sans-serif'
+        drawWrappedText(ctx, opts.footerTip, 116, 440, W - 144, 17, 2)
+      } else {
+        ctx.fillStyle = '#7E8690'
+        ctx.font = '11px sans-serif'
+        ctx.fillText(ko ? '이미지를 길게 눌러 위챗에 공유하세요' : '长按保存海报，发微信群或家人', 116, 440)
+        ctx.fillStyle = '#555E6B'
+        ctx.font = '11px sans-serif'
+        ctx.fillText(ko ? '촌 당군민봉사센터：0432-64216888' : '村党群服务中心：0432-64216888', 116, 459)
+      }
 
       wx.canvasToTempFilePath({
         canvas: canvas,

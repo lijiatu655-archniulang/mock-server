@@ -198,16 +198,16 @@
 
 .scroll-bottom {
   position: fixed;
-  right: 24rpx;
-  bottom: calc(206rpx + env(safe-area-inset-bottom));
+  right: 20rpx;
+  bottom: calc(176rpx + env(safe-area-inset-bottom));
   z-index: 18;
   display: flex;
   align-items: center;
-  height: 62rpx;
-  padding: 0 22rpx;
+  height: 52rpx;
+  padding: 0 18rpx;
   border: 1rpx solid var(--brand-border);
   border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.92);
   box-shadow: var(--shadow-card);
   color: var(--brand);
   font-size: var(--fs-xs);
@@ -220,7 +220,7 @@
 }
 
 .chat-inner {
-  padding: 22rpx 24rpx 16rpx;
+  padding: 22rpx 24rpx 76rpx;
 }
 
 .date-line {
